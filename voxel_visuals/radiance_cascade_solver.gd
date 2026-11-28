@@ -18,6 +18,7 @@ var copying_vox_text_format: RDTextureFormat
 var ray_dir_text_format: RDTextureFormat
 var ray_dot_text_format: RDTextureFormat
 var radiance_inbetweens_text_format: RDTextureFormat
+var chunk_lookup_text_format: RDTextureFormat
 
 var vox_text_RID: RID
 var radiance_text_RID: RID
@@ -33,6 +34,10 @@ var chunk_texture_lookup: Dictionary[Vector3i, int]
 var col_id_to_index_lookup: Dictionary[int, int]
 var missing_colors: Array[int] = []
 var missing_chunks: Array[int] = []
+
+var min_chunk_bound: Vector3i
+var max_chunk_bound: Vector3i
+var chunk_lookup_text_RID: RID
 
 var voxel_uniform: RDUniform
 var radiance_uniform: RDUniform
@@ -63,7 +68,7 @@ func _ready():
 		
 	for i in 65536:
 		missing_colors.append(i)
-	var chunks: int = 5
+	var chunks: int = 8
 	for chunk in chunks:
 		missing_chunks.append(chunk)
 	rd = RenderingServer.get_rendering_device()
@@ -82,7 +87,7 @@ func setup_compute_materials(chunks: int) -> void:
 	copying_col_text_RID = rd.texture_create(copying_col_text_format, RDTextureView.new())	
 	copying_vox_text_RID = rd.texture_create(copying_vox_text_format, RDTextureView.new())	
 	radiance_inbetweens_text_RID = rd.texture_create(radiance_inbetweens_text_format, RDTextureView.new())	
-	nearby_chunk_buffer_RID = rd.storage_buffer_create(108)
+	nearby_chunk_buffer_RID = rd.storage_buffer_create(64*4)
 
 	voxel_uniform = RDUniform.new()	
 	voxel_uniform.uniform_type = RenderingDevice.UNIFORM_TYPE_IMAGE
@@ -108,7 +113,7 @@ func setup_compute_materials(chunks: int) -> void:
 	cascade_bytes.resize(text_size * text_size * 4)
 	cascade_bytes.fill(0.0) 
 	var bytes: PackedByteArray = cascade_bytes.to_byte_array() 
-	for chunk in chunks + 8:
+	for chunk in chunks:
 		rd.texture_update(radiance_text_RID, chunk, bytes)
 	
 	for chunk in 8:
@@ -130,36 +135,45 @@ func compute_radiance_texture(from_pos: Vector3, to_pos: Vector3) -> void:
 	)
 	max_relative_chunk_size /= float(1 << 2 * int(floor(float((cascades - 1)) / 3.0)))
 	
+	var chunk_width: int = roundi(pow(float(text_size*text_size) / 6.0, 1.0/3.0))
 	var start: Vector3 = floor(from_pos * max_relative_chunk_size) / max_relative_chunk_size
 	var end: Vector3 = ceil(to_pos * max_relative_chunk_size) / max_relative_chunk_size
 	var base_dimensions: Vector3i = end - start
 	var invocations_sqrt: int = base_dimensions.x * base_dimensions.y * base_dimensions.z * (initial_rays << ((cascades - 1) * 2))
 	invocations_sqrt = ceili(sqrt(float(invocations_sqrt)) / 64.0)
-		
-	for n in range(cascades - 1, -1, -1):
-		var chunk_width: int = roundi(pow(float(text_size*text_size) / 6.0, 1.0/3.0))
-		var start_pos: Vector3 = start
-		var dimensions: Vector3 = base_dimensions
+	
+	var nearby_chunks: PackedInt32Array
+	var starting_chunk: Vector3i = get_chunk((Vector3i(start)))
+	for z in range(-1, 3):
+		for y in range(-1, 3):
+			for x in range(-1, 3):
+				var chunk: Vector3i = starting_chunk + Vector3i(x, y, z)
+				var chunk_index = 0
+				if chunk_texture_lookup.has(chunk):
+					chunk_index = chunk_texture_lookup[chunk]
+				else:
+					chunk_index = -1
+				nearby_chunks.append(chunk_index)
+	
+	#print(nearby_chunks)
+	rd.buffer_update(nearby_chunk_buffer_RID, 0, 64*4, nearby_chunks.to_byte_array())
+	
+	for cascade in range(cascades - 1, -1, -1):
 		var push_constant: PackedByteArray
 		push_constant.resize(32)
 		push_constant.encode_s32(0, initial_rays)
 		push_constant.encode_s32(4, initial_ray_length)
 		push_constant.encode_s32(8, chunk_width)
-		push_constant.encode_s32(12, n)
+		push_constant.encode_s32(12, cascade)
 		push_constant.encode_s32(16, cascades)
 		push_constant.encode_s32(20, invocations_sqrt)
 
-		var pva := PackedVector4Array()
-		pva.append(Vector4(start_pos.x, start_pos.y, start_pos.z, 0.0))
-		pva.append(Vector4(dimensions.x, dimensions.y, dimensions.z, 0.0))
-		push_constant.append_array(pva.to_byte_array())
+		var vec_array := PackedVector4Array()
+		vec_array.append(Vector4(start.x, start.y, start.z, 0.0))
+		vec_array.append(Vector4(base_dimensions.x, base_dimensions.y, base_dimensions.z, 0.0))
+		push_constant.append_array(vec_array.to_byte_array())
 		
 		push_constant.resize(64)
-		
-		var nearby_chunks: PackedInt32Array
-		for b in 8:
-			nearby_chunks.append(0)
-		rd.buffer_update(nearby_chunk_buffer_RID, 0, 32, nearby_chunks.to_byte_array())
 		
 		var compute_list := rd.compute_list_begin()
 		var pipeline_RID := rd.compute_pipeline_create(radiance_shader_RID)
@@ -180,11 +194,15 @@ func compute_radiance_texture(from_pos: Vector3, to_pos: Vector3) -> void:
 					
 	rd.free_rid(uniform_set_0_RID)
 	
-	#var col_arr: PackedColorArray = rd.texture_get_data(radiance_text_RID, 0).to_color_array()
 	
-	#for col in col_arr:
-		#if !col.is_equal_approx(Color(0.0, 0.0, 0.0, 1.0)):
-			#print(col)
+	#var num: Dictionary[int, int] = {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0}
+	#for chunk in 8:
+	#	var col_arr: PackedColorArray = rd.texture_get_data(radiance_text_RID, chunk).to_color_array()
+	#	for col in col_arr:
+	#		if !col.is_equal_approx(Color(0.0, 0.0, 0.0, 0.0)):
+	#			num[chunk] = num[chunk] + 1
+				
+	#print(num)
 	if display_debug:
 		display_debug_visuals(0)
 
@@ -348,7 +366,7 @@ func setup_text_formats(chunks: int) -> void:
 	radiance_text_format.format = RenderingDevice.DATA_FORMAT_R32G32B32A32_SFLOAT
 	radiance_text_format.width = text_size
 	radiance_text_format.height = text_size
-	radiance_text_format.array_layers = chunks + 8
+	radiance_text_format.array_layers = chunks
 	radiance_text_format.texture_type = RenderingDevice.TEXTURE_TYPE_2D_ARRAY
 	radiance_text_format.usage_bits = RenderingDevice.TEXTURE_USAGE_STORAGE_BIT + \
 	RenderingDevice.TEXTURE_USAGE_CAN_UPDATE_BIT + \
@@ -417,6 +435,13 @@ func setup_text_formats(chunks: int) -> void:
 	radiance_inbetweens_text_format.array_layers = 8
 	radiance_inbetweens_text_format.texture_type = RenderingDevice.TEXTURE_TYPE_2D_ARRAY
 	radiance_inbetweens_text_format.usage_bits = RenderingDevice.TEXTURE_USAGE_STORAGE_BIT + \
+	RenderingDevice.TEXTURE_USAGE_CAN_UPDATE_BIT + \
+	RenderingDevice.TEXTURE_USAGE_SAMPLING_BIT
+	
+	chunk_lookup_text_format = RDTextureFormat.new()
+	chunk_lookup_text_format.format = RenderingDevice.DATA_FORMAT_R32_SFLOAT
+	chunk_lookup_text_format.texture_type = RenderingDevice.TEXTURE_TYPE_3D
+	chunk_lookup_text_format.usage_bits = RenderingDevice.TEXTURE_USAGE_STORAGE_BIT + \
 	RenderingDevice.TEXTURE_USAGE_CAN_UPDATE_BIT + \
 	RenderingDevice.TEXTURE_USAGE_SAMPLING_BIT
 	
@@ -524,11 +549,47 @@ func test_position_sampling(index: int, cascade: int) -> Vector3:
 func add_chunk(coords: Vector3i) -> void:
 	var chunk_num: int = missing_chunks.pop_back()
 	chunk_texture_lookup[coords] = chunk_num
+	try_update_chunk_bounds()
 
 func remove_chunk(coords: Vector3i) -> void:
 	var chunk_num: int = chunk_texture_lookup[coords]
 	missing_chunks.append(chunk_num)
 	chunk_texture_lookup.erase(chunk_num)
+	try_update_chunk_bounds()
+
+func try_update_chunk_bounds() -> void:
+	var old_min: Vector3i = min_chunk_bound
+	var old_max: Vector3i = max_chunk_bound
+	
+	for chunk in chunk_texture_lookup:
+		min_chunk_bound.x = min(chunk.x, min_chunk_bound.x)
+		min_chunk_bound.y = min(chunk.y, min_chunk_bound.y)
+		min_chunk_bound.z = min(chunk.z, min_chunk_bound.z)
+		max_chunk_bound.x = max(chunk.x, max_chunk_bound.x)
+		max_chunk_bound.y = max(chunk.y, max_chunk_bound.y)
+		max_chunk_bound.z = max(chunk.z, max_chunk_bound.z)
+
+	var dimensions: Vector3i = max_chunk_bound - min_chunk_bound + Vector3i.ONE
+
+	if old_min != min_chunk_bound or old_max != max_chunk_bound or dimensions == Vector3i.ONE:
+		var chunk_text := Texture3DRD.new()
+		chunk_lookup_text_format.width = dimensions.x
+		chunk_lookup_text_format.height = dimensions.y
+		chunk_lookup_text_format.depth = dimensions.z
+		chunk_lookup_text_RID = rd.texture_create(chunk_lookup_text_format, RDTextureView.new())
+		chunk_text.texture_rd_rid = chunk_lookup_text_RID
+		RenderingServer.global_shader_parameter_set("chunk_offset", min_chunk_bound)
+		RenderingServer.global_shader_parameter_set("chunk_lookup", chunk_text)
+		
+	var data: PackedFloat32Array
+	data.resize(dimensions.x * dimensions.y * dimensions.z)
+		
+	for chunk in chunk_texture_lookup:
+		var relative_pos: Vector3i = chunk - min_chunk_bound
+		var texture_pos: int = relative_pos.x + relative_pos.y * dimensions.x + relative_pos.z * dimensions.x * dimensions.y
+		data.set(texture_pos, float(chunk_texture_lookup[chunk]))
+
+	var err = rd.texture_update(chunk_lookup_text_RID, 0, data.to_byte_array())	
 
 func add_color(color_id: int, color: Color) -> int:
 	var text_index: int = missing_colors.pop_back()

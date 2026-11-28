@@ -277,3 +277,11 @@ cascade_text_array={
 "type": "sampler2DArray",
 "value": ""
 }
+chunk_offset={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+chunk_lookup={
+"type": "sampler3D",
+"value": ""
+}

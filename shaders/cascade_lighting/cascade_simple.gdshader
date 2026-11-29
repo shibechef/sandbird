@@ -62,7 +62,6 @@ void fragment() {
 	
 	ALBEDO = vec3(0.0);
 	ALBEDO += radiance_color.rgb / 2.0;
-	ALBEDO = vec3(fract(chunk_index * 113.322), fract(chunk_index * 41.757), fract(26.168 * chunk_index)) / 3.0 + vec3(chunk_index) / 12.0;
 
 	//ALBEDO = radiance_color.rgb / 2.0 + material_color.rgb / 1.2;
 }

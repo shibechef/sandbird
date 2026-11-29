@@ -120,6 +120,8 @@ int voxelCoordsToIndex(vec3 coords, int cascade_index) {
 
     coords *= effective_chunk_size / vec3(float(params.vox_chunk_size));
 
+    coords = floor(coords);
+
     int index = int(coords.x) + int(coords.y) * int(effective_chunk_size) + int(coords.z) * int(effective_chunk_size.x) * int(effective_chunk_size.y);
     index *= rays;
 

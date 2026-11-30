@@ -80,26 +80,6 @@ int getChunk(ivec3 pos) {
     return chunk_index;
 }
 
-int[8] getNearbyPoints(int starting_point, int cascade_index) {
-    int rays = params.starting_rays << (cascade_index * 2);
-    vec3 effective_chunk_size = getEffectiveChunkSize(cascade_index);
-
-    int x_spacing = rays;
-    int y_spacing = rays * int(effective_chunk_size.x);
-    int z_spacing = rays * int(effective_chunk_size.x) * int(effective_chunk_size.y);
-
-    return int[8](
-        starting_point, 
-        starting_point + x_spacing,
-        starting_point + y_spacing,
-        starting_point + y_spacing + x_spacing,
-        starting_point + z_spacing,
-        starting_point + x_spacing + z_spacing,
-        starting_point + y_spacing + z_spacing,
-        starting_point + x_spacing + y_spacing + z_spacing
-    );
-}
-
 int voxelCoordsToIndex(vec3 coords, int cascade_index) {
     int rays = params.starting_rays << (cascade_index * 2);
     vec3 effective_chunk_size = getEffectiveChunkSize(cascade_index);
@@ -177,51 +157,41 @@ void main() {
     vec3 offset = imageLoad(ray_direction_data, ivec3(ray_index, 0, params.cascade_index)).rgb;
     vec4 col = intersectRay(global_pos + vec3(0.5), offset, params.cascade_index);
 
+
     int upper_cascade = params.cascade_index + 1;
     vec4 upper_cascade_color = vec4(0.0);
     if (params.cascade_index != params.cascades - 1) {
-        int starting_upper_index = voxelCoordsToIndex(local_pos, upper_cascade);
         vec3 effective_chunk_size = getEffectiveChunkSize(params.cascade_index);
         vec3 effective_upper_chunk_size = getEffectiveChunkSize(upper_cascade);
+        vec3 upper_spacing = vec3(params.vox_chunk_size) / effective_upper_chunk_size;
+
         vec3 ratio = effective_upper_chunk_size / effective_chunk_size;
-        vec3 starting_upper_pos = floor(local_pos * ratio) / ratio;
+        vec3 starting_upper_pos = floor(global_pos * ratio) / ratio;
 
-        if (local_pos == starting_upper_pos) {
-            for (int ray_num = 0; ray_num < int(float(rays) / 2.0); ray_num += 1) {
-                vec4 dot_data = imageLoad(ray_dot_data, ivec3(ray_num, ray_index, params.cascade_index));
-                ivec2 text_pos = ivec2(indexToTextPos(int(dot_data.x)));
-                if (upper_cascade % 2 == 0) {
-                    upper_cascade_color += imageLoad(cascade_data, ivec3(text_pos, chunk_index)) * .25 * dot_data.y;
-                }
-                else {
-                    upper_cascade_color += imageLoad(cascade_inbetweens, ivec3(text_pos, chunk_num)) * .25 * dot_data.y;
-                }
-            }
-        }
-        else {
-            float x_bias = (local_pos.x - starting_upper_pos.x);
-            float y_bias = (local_pos.y - starting_upper_pos.y);
-            float z_bias = (local_pos.z - starting_upper_pos.z);
+        float x_bias = (global_pos.x - starting_upper_pos.x);
+        float y_bias = (global_pos.y - starting_upper_pos.y);
+        float z_bias = (global_pos.z - starting_upper_pos.z);
 
-            int[8] points = getNearbyPoints(starting_upper_index, upper_cascade);
-            int point = 0;
-            for (int z = 0; z < 2; z++) {
-                for (int y = 0; y < 2; y++) {
-                    for (int x = 0; x < 2; x++) {
-                        float bias = max(col.a, 0.0) * ((x == 0 ? 1.0 - x_bias : x_bias) + (y == 0 ? 1.0 - y_bias : y_bias) + (z == 0 ? 1.0 - z_bias : z_bias)) / 3.0;
-                        if (upper_cascade != params.cascades) {
-                            for (int ray_num = 0; ray_num < int(float(rays) / 2.0); ray_num += 1) {
-                                vec4 dot_data = imageLoad(ray_dot_data, ivec3(ray_num, ray_index, params.cascade_index));
-                                ivec2 text_pos = ivec2(indexToTextPos(points[point] + int(dot_data.x)));
-                                if (upper_cascade % 2 == 0) {
-                                    upper_cascade_color += imageLoad(cascade_data, ivec3(text_pos, chunk_index)) * bias * dot_data.y;
-                                }
-                                else {
-                                    upper_cascade_color += imageLoad(cascade_inbetweens, ivec3(text_pos, chunk_num)) * bias * dot_data.y;
-                                }                            
-                            }
+        for (int z = 0; z < 2; z++) {
+            for (int y = 0; y < 2; y++) {
+                for (int x = 0; x < 2; x++) {
+                    vec3 pos = starting_upper_pos + vec3(upper_spacing.x * x, upper_spacing.y * y, upper_spacing.z * z);
+                    int upper_chunk = getChunk(ivec3(pos));
+                    ivec3 chunkya = ivec3(floor(pos / 96.0));
+                    int chunk_numya = chunkya.x + chunkya.y * 2 + chunkya.z * 4;
+                    pos = ivec3(pos) % params.vox_chunk_size;
+                    int index = voxelCoordsToIndex(pos, upper_cascade);
+
+                    float bias = max(col.a, 0.0) * ((x == 0 ? 1.0 - x_bias : x_bias) + (y == 0 ? 1.0 - y_bias : y_bias) + (z == 0 ? 1.0 - z_bias : z_bias)) / 3.0;
+                    for (int ray_num = 0; ray_num < int(float(rays) / 2.0); ray_num += 1) {
+                        vec4 dot_data = imageLoad(ray_dot_data, ivec3(ray_num, ray_index, params.cascade_index));
+                        ivec2 text_pos = ivec2(indexToTextPos(index + int(dot_data.x)));
+                        if (upper_cascade % 2 == 0) {
+                            upper_cascade_color += imageLoad(cascade_data, ivec3(text_pos, upper_chunk)) * bias * dot_data.y;
                         }
-                        point += 1;
+                        else {
+                            upper_cascade_color += imageLoad(cascade_inbetweens, ivec3(text_pos, chunk_numya)) * bias * dot_data.y;
+                        }                            
                     }
                 }
             }
@@ -232,9 +202,7 @@ void main() {
         col.rgb += upper_cascade_color.rgb / float(rays);
     }
 
-    ivec2 save_coords = indexToTextPos(voxelCoordsToIndex(ivec3(floor(local_pos)), params.cascade_index) + ray_index);
-
-    //col.rgb = vec3(.5);
+    ivec2 save_coords = indexToTextPos(voxelCoordsToIndex(local_pos, params.cascade_index) + ray_index);
 
     if (params.cascade_index % 2 == 0) {
         imageStore(cascade_data, ivec3(save_coords, chunk_index), col);

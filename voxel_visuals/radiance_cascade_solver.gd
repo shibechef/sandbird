@@ -203,7 +203,7 @@ func compute_radiance_texture(from_pos: Vector3, to_pos: Vector3) -> void:
 				#
 	#print(num)
 	if display_debug:
-		display_debug_visuals(0)
+		display_debug_visuals()
 
 ## skip moving data through CPU from compute to material by using buffer
 ## https://github.com/godotengine/godot-proposals/issues/6989#issuecomment-2770544670
@@ -445,38 +445,42 @@ func setup_text_formats(chunks: int) -> void:
 	RenderingDevice.TEXTURE_USAGE_CAN_UPDATE_BIT + \
 	RenderingDevice.TEXTURE_USAGE_SAMPLING_BIT
 	
-func display_debug_visuals(cascade: int) -> void:
+func display_debug_visuals() -> void:
 	var mesh_instance := MeshInstance3D.new()
 	mesh_instance.mesh = ArrayMesh.new()
 	
+	## can't easily get the data for higher cascades right now
+	var cascade: int = 0
 	var rays: int = 6 << (cascade * 2)
 	var rays_per_face_axis: int = 1 << cascade
 	
 	var vertices: PackedVector3Array
 	var colors: PackedColorArray
 	
-	var byte_data: PackedByteArray = rd.texture_get_data(radiance_text_RID, cascade)
-	var color_data: PackedColorArray = byte_data.to_color_array()
-	
-	for i in 6*96*96*96:
-		var ray_index: int = i % rays
-		var pos: Vector3 = test_position_sampling(i, cascade)
-		var offset: Vector3 = get_ray_direction(ray_index, rays, rays_per_face_axis)
+	for chunk in chunk_texture_lookup:
+		var chunk_id: int = chunk_texture_lookup[chunk]
+		var byte_data: PackedByteArray = rd.texture_get_data(radiance_text_RID, chunk_id)
+		var color_data: PackedColorArray = byte_data.to_color_array()
 		
-		vertices.append(pos)
-		vertices.append(pos - offset * .4)
+		for i in 6*96*96*96:
+			var ray_index: int = i % rays
+			var pos: Vector3 = test_position_sampling(i, cascade) + Vector3(chunk) * 96.0
+			var offset: Vector3 = get_ray_direction(ray_index, rays, rays_per_face_axis)
+			
+			var col: Color = color_data[i]
+			col *= .4
+			col.a = sqrt(col.r + col.g + col.b)
+			if col.a < .1:
+				continue
+			else:
+				col.a = max(.5, col.a)
 		
-		var col: Color = color_data[i]
-		col *= .4
-		col.a = sqrt(col.r + col.g + col.b)
-		if col.a < .1:
-			col.a = 0.0
-		else:
-			col.a = max(.5, col.a)
+			vertices.append(pos)
+			vertices.append(pos - offset * .4)
+			
+			colors.append(col)
+			colors.append(col)
 		
-		colors.append(col)
-		colors.append(col)
-	
 	var mesh_arrays: Array = [] 
 	mesh_arrays.resize(Mesh.ARRAY_MAX)
 	mesh_arrays[Mesh.ARRAY_VERTEX] = vertices

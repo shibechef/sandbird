@@ -155,7 +155,6 @@ func compute_radiance_texture(from_pos: Vector3, to_pos: Vector3) -> void:
 					chunk_index = -1
 				nearby_chunks.append(chunk_index)
 	
-	#print(nearby_chunks)
 	rd.buffer_update(nearby_chunk_buffer_RID, 0, 64*4, nearby_chunks.to_byte_array())
 	
 	for cascade in range(cascades - 1, -1, -1):
@@ -197,11 +196,11 @@ func compute_radiance_texture(from_pos: Vector3, to_pos: Vector3) -> void:
 	
 	#var num: Dictionary[int, int] = {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0}
 	#for chunk in 8:
-	#	var col_arr: PackedColorArray = rd.texture_get_data(radiance_text_RID, chunk).to_color_array()
-	#	for col in col_arr:
-	#		if !col.is_equal_approx(Color(0.0, 0.0, 0.0, 0.0)):
-	#			num[chunk] = num[chunk] + 1
-				
+		#var col_arr: PackedColorArray = rd.texture_get_data(radiance_inbetweens_text_RID, chunk).to_color_array()
+		#for col in col_arr:
+			#if !col.is_equal_approx(Color(0.0, 0.0, 0.0, 0.0)):
+				#num[chunk] = num[chunk] + 1
+				#
 	#print(num)
 	if display_debug:
 		display_debug_visuals(0)
@@ -271,7 +270,6 @@ func get_ray_direction(ray_index: int, rays: int, rays_per_face_axis: int) -> Ve
 		5:
 			direction = Vector3(ray_axis_1, ray_axis_2, -1.0)
 	
-	#print(ray_index, " ", face, " ", direction, " ", direction.normalized(), " ", ray_axis_1, " ", ray_axis_2)
 	direction = direction.normalized()
 	
 	return direction
@@ -436,7 +434,9 @@ func setup_text_formats(chunks: int) -> void:
 	radiance_inbetweens_text_format.texture_type = RenderingDevice.TEXTURE_TYPE_2D_ARRAY
 	radiance_inbetweens_text_format.usage_bits = RenderingDevice.TEXTURE_USAGE_STORAGE_BIT + \
 	RenderingDevice.TEXTURE_USAGE_CAN_UPDATE_BIT + \
-	RenderingDevice.TEXTURE_USAGE_SAMPLING_BIT
+	RenderingDevice.TEXTURE_USAGE_SAMPLING_BIT + \
+	## FOR DEBUGGING
+	RenderingDevice.TEXTURE_USAGE_CAN_COPY_FROM_BIT
 	
 	chunk_lookup_text_format = RDTextureFormat.new()
 	chunk_lookup_text_format.format = RenderingDevice.DATA_FORMAT_R32_SFLOAT
@@ -501,7 +501,6 @@ func test_shit_math() -> void:
 		var current_rays: int = initial_rays << (cascade * 2)
 		var sample_points: int = int(float(text_size * text_size) / float(current_rays))
 
-		#print("cascade: ", cascade, ", rays per probe: ", current_rays, ", total probes: ", sample_points)
 		var positions: Array[Vector3]
 		for index in tested_indices:
 			var pos = test_position_sampling(index, cascade)
@@ -514,8 +513,6 @@ func test_shit_math() -> void:
 			var ray_index: int = voxel_index % current_rays
 			var rays_per_face_axis: int = 1 << cascade
 			var offset: Vector3 = get_ray_direction(ray_index, current_rays, rays_per_face_axis)
-			#print(rays_per_face_axis, " ", offset)
-		print(positions)
 
 func test_position_sampling(index: int, cascade: int) -> Vector3:
 	var invocation := Vector2i(index % text_size, floori(float(index) / float(text_size)))
@@ -589,7 +586,7 @@ func try_update_chunk_bounds() -> void:
 		var texture_pos: int = relative_pos.x + relative_pos.y * dimensions.x + relative_pos.z * dimensions.x * dimensions.y
 		data.set(texture_pos, float(chunk_texture_lookup[chunk]))
 
-	var err = rd.texture_update(chunk_lookup_text_RID, 0, data.to_byte_array())	
+	rd.texture_update(chunk_lookup_text_RID, 0, data.to_byte_array())	
 
 func add_color(color_id: int, color: Color) -> int:
 	var text_index: int = missing_colors.pop_back()

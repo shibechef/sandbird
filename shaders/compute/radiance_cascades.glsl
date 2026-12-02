@@ -20,7 +20,7 @@ layout(push_constant, std430) uniform Params {
     int vox_chunk_size;
     int cascade_index;
     int cascades;
-    int invocations_sqrt;
+    int invocations;
     vec3 start_pos;
     vec3 base_dimensions;
 } params;
@@ -34,7 +34,7 @@ vec3 getEffectiveChunkSize(int cascade_index) {
         cascade_index % 3 == 2 ? chunk_size_f / 4.0 : chunk_size_f,
         cascade_index % 3 == 0 ? chunk_size_f : chunk_size_f / 2.0
     );    
-    effective_chunk_size /= float(1 << 2 * int(floor(float(cascade_index) / 3.0)));
+    effective_chunk_size /= float(1 << (2 * int(floor(float(cascade_index) / 3.0))));
     return effective_chunk_size;
 }
 
@@ -43,7 +43,7 @@ ivec2 worldPosToVoxelTextCoords(ivec3 world_pos) {
     
     int voxel_index = world_pos.x + world_pos.y * params.vox_chunk_size + world_pos.z * params.vox_chunk_size * params.vox_chunk_size;
     // voxel start multiplied by how many faces (pixels) are in a voxel
-    voxel_index *= 6;
+    voxel_index *= params.starting_rays;
     int x = voxel_index % text_size.x;
     int y = int(floor(float(voxel_index) / float(text_size.x)));
 
@@ -58,24 +58,27 @@ ivec2 indexToTextPos(int index) {
     return ivec2(x, y);
 }
 
-vec3 rayTextToVoxelCoords(ivec2 text_pos, int cascade_index) {
-    int voxel_index = text_pos.x + text_pos.y * params.invocations_sqrt * 8;
-    voxel_index = int(float(voxel_index) / 6.0 / float(1 << 2 * cascade_index));
+vec3 invocationToVoxelCoords(int invocation, int cascade_index) {
+    int rays = params.starting_rays << (cascade_index * 2);
+    int leftover = invocation % rays;
+    int voxel_index = int(float(invocation - leftover) / float(rays));
 
     vec3 effective_chunk_size = getEffectiveChunkSize(cascade_index);
-    vec3 dimensions = params.base_dimensions * effective_chunk_size / params.vox_chunk_size;
+    vec3 dimensions = params.base_dimensions;// * effective_chunk_size / params.vox_chunk_size;
 
     float x = float(voxel_index % int(dimensions.x));
-    float y = float(voxel_index % int(dimensions.x * dimensions.y)) / dimensions.x;
-    float z = float(voxel_index % int(dimensions.x * dimensions.y * dimensions.z)) / dimensions.x / dimensions.y;
-
+    float y = floor(float(voxel_index % int(dimensions.x * dimensions.y)) / dimensions.x);
+    float z = floor(float(voxel_index) / dimensions.x / dimensions.y);
+    
     vec3 pos = vec3(x, y, z) * float(params.vox_chunk_size) / effective_chunk_size;
+
+    
 
     return pos;
 }
 
 int getChunk(ivec3 pos) {
-    ivec3 chunk = ivec3(floor(pos.x / 96.0), floor(pos.y / 96.0), floor(pos.z / 96.0)) + ivec3(1, 1, 1);
+    ivec3 chunk = ivec3(floor(pos / params.vox_chunk_size)) + ivec3(1, 1, 1);
     int chunk_index = nearby_chunks.chunks[chunk.x + chunk.y * 4 + chunk.z * 16];
     return chunk_index;
 }
@@ -84,11 +87,10 @@ int voxelCoordsToIndex(vec3 coords, int cascade_index) {
     int rays = params.starting_rays << (cascade_index * 2);
     vec3 effective_chunk_size = getEffectiveChunkSize(cascade_index);
 
-    coords = floor(coords);
     coords *= effective_chunk_size / vec3(float(params.vox_chunk_size));
+    coords = floor(coords);
 
-    int index = int(coords.x) + int(coords.y) * int(effective_chunk_size) + int(coords.z) * int(effective_chunk_size.x) * int(effective_chunk_size.y);
-    index *= rays;
+    int index = int(floor(6.0 * (coords.x + coords.y * 96.0 + coords.z * 96.0 * 96.0)));
 
     return index;
 }
@@ -139,16 +141,17 @@ vec4 intersectRay(vec3 ray_start, vec3 offset, int cascade_index) {
 }
 
 void main() {
-    ivec3 voxel_text_size = imageSize(voxel_data);
+    int invocation = int(gl_GlobalInvocationID.x) + int(gl_GlobalInvocationID.y) * int(gl_WorkGroupSize.x) * int(gl_NumWorkGroups.x);
+    if (invocation > params.invocations - 2) {
+        return;
+    }
 
     int rays = params.starting_rays << (params.cascade_index * 2);
+    int ray_index = invocation % rays;
 
-    int text_index = int(gl_GlobalInvocationID.x) + int(gl_GlobalInvocationID.y) * params.invocations_sqrt * 8;
-    int ray_index = text_index % rays;
-
-    vec3 global_pos = rayTextToVoxelCoords(ivec2(gl_GlobalInvocationID.xy), params.cascade_index);
+    vec3 global_pos = invocationToVoxelCoords(invocation, params.cascade_index);
     global_pos += params.start_pos;
-    vec3 local_pos = vec3(ivec3(global_pos) % params.vox_chunk_size) + vec3(0.5);
+    vec3 local_pos = vec3(ivec3(floor(global_pos)) % params.vox_chunk_size) + vec3(0.5);
     int chunk_index = getChunk(ivec3(global_pos));
 
     ivec3 chunk = ivec3(floor(global_pos / 96.0));
@@ -156,7 +159,6 @@ void main() {
 
     vec3 offset = imageLoad(ray_direction_data, ivec3(ray_index, 0, params.cascade_index)).rgb;
     vec4 col = intersectRay(global_pos + vec3(0.5), offset, params.cascade_index);
-
 
     int upper_cascade = params.cascade_index + 1;
     vec4 upper_cascade_color = vec4(0.0);
@@ -199,10 +201,14 @@ void main() {
     }
     
     if (params.cascade_index != params.cascades - 1) {
-        col.rgb += upper_cascade_color.rgb / float(rays);
+        //col.rgb += upper_cascade_color.rgb / float(rays);
     }
-
+    
     ivec2 save_coords = indexToTextPos(voxelCoordsToIndex(local_pos, params.cascade_index) + ray_index);
+    col.rgb = vec3(local_pos) / 96.0;
+    col.a = 0.0;
+
+    int voxel_index = int(floor(float(invocation) / 6.0));
 
     if (params.cascade_index % 2 == 0) {
         imageStore(cascade_data, ivec3(save_coords, chunk_index), col);

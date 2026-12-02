@@ -139,8 +139,8 @@ func compute_radiance_texture(from_pos: Vector3, to_pos: Vector3) -> void:
 	var start: Vector3 = floor(from_pos * max_relative_chunk_size) / max_relative_chunk_size
 	var end: Vector3 = ceil(to_pos * max_relative_chunk_size) / max_relative_chunk_size
 	var base_dimensions: Vector3i = end - start
-	var invocations_sqrt: int = base_dimensions.x * base_dimensions.y * base_dimensions.z * (initial_rays << ((cascades - 1) * 2))
-	invocations_sqrt = ceili(sqrt(float(invocations_sqrt)) / 64.0)
+	var invocations: int = base_dimensions.x * base_dimensions.y * base_dimensions.z * initial_rays
+	var groups_sqrt: int = ceili(sqrt(float(invocations)) / 8.0)
 	
 	var nearby_chunks: PackedInt32Array
 	var starting_chunk: Vector3i = get_chunk((Vector3i(start)))
@@ -165,7 +165,8 @@ func compute_radiance_texture(from_pos: Vector3, to_pos: Vector3) -> void:
 		push_constant.encode_s32(8, chunk_width)
 		push_constant.encode_s32(12, cascade)
 		push_constant.encode_s32(16, cascades)
-		push_constant.encode_s32(20, invocations_sqrt)
+		push_constant.encode_s32(20, invocations)
+		#print(invocations, " ", groups_sqrt)
 
 		var vec_array := PackedVector4Array()
 		vec_array.append(Vector4(start.x, start.y, start.z, 0.0))
@@ -187,23 +188,33 @@ func compute_radiance_texture(from_pos: Vector3, to_pos: Vector3) -> void:
 		rd.compute_list_bind_uniform_set(compute_list, uniform_set_6_RID, 6)
 		rd.compute_list_set_push_constant(compute_list, push_constant, push_constant.size())
 		
-		rd.compute_list_dispatch(compute_list, invocations_sqrt, invocations_sqrt, 1)
+		rd.compute_list_dispatch(compute_list, groups_sqrt, groups_sqrt, 1)
 		rd.compute_list_add_barrier(compute_list)
 		rd.compute_list_end()
 					
 	rd.free_rid(uniform_set_0_RID)
 	
-	
-	#var num: Dictionary[int, int] = {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0}
-	#for chunk in 8:
-		#var col_arr: PackedColorArray = rd.texture_get_data(radiance_inbetweens_text_RID, chunk).to_color_array()
-		#for col in col_arr:
-			#if !col.is_equal_approx(Color(0.0, 0.0, 0.0, 0.0)):
-				#num[chunk] = num[chunk] + 1
-				#
-	#print(num)
 	if display_debug:
 		display_debug_visuals()
+	#var num: Dictionary[int, int] = {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0}
+	for chunk in 8:
+		var fuckups: int = 0
+		var empty: int = 0
+		var col_arr: PackedColorArray = rd.texture_get_data(radiance_text_RID, chunk).to_color_array()
+		for num in range(0, col_arr.size(), 6):
+			#if randf() < .9997:
+			#	continue
+			var cols: Array[Color] = [col_arr[num], col_arr[num + 1], col_arr[num + 2], col_arr[num + 3], col_arr[num + 4], col_arr[num + 5]]
+			for col in cols:
+				if col.is_equal_approx(Color(0.0, 0.0, 0.0, 0.0)):
+					empty += 1
+				if col != cols[0] or col != cols[1] or col != cols[2] or col != cols[3] or col != cols[4] or col != cols[5]:
+					#print(col, " ", col_arr[1 + num], " ", col_arr[2 + num], " ", col_arr[3 + num], " ", col_arr[4 + num], " ", col_arr[5 + num])
+					fuckups += 1
+					#print(chunk, " ", num)
+		print(chunk, " ", fuckups, " ", empty)
+				
+	#print(num)
 
 ## skip moving data through CPU from compute to material by using buffer
 ## https://github.com/godotengine/godot-proposals/issues/6989#issuecomment-2770544670

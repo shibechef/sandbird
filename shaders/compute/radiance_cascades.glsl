@@ -9,8 +9,9 @@ layout(set = 2, binding = 0, rgba32f) uniform restrict image2D col_data;
 layout(set = 3, binding = 0, rgba32f) uniform restrict image2DArray ray_direction_data;
 layout(set = 4, binding = 0, rg32f) uniform restrict image2DArray ray_dot_data;
 layout(set = 5, binding = 0, rgba32f) uniform restrict image2DArray cascade_inbetweens;
+layout(set = 6, binding = 0, rgba32f) uniform restrict image2DArray cascade_inbetweens2;
 
-layout(set = 6, binding = 0, std430) restrict buffer NearbyChunks {
+layout(set = 7, binding = 0, std430) restrict buffer NearbyChunks {
     int chunks[64];
 } nearby_chunks;
 
@@ -76,7 +77,7 @@ vec3 invocationToVoxelCoords(int invocation, int cascade_index) {
 }
 
 int getChunk(ivec3 pos) {
-    ivec3 chunk = ivec3(floor(pos / params.vox_chunk_size)) + ivec3(1, 1, 1);
+    ivec3 chunk = ivec3(floor(vec3(pos) / params.vox_chunk_size)) + ivec3(1, 1, 1);
     int chunk_index = nearby_chunks.chunks[chunk.x + chunk.y * 4 + chunk.z * 16];
     return chunk_index;
 }
@@ -85,8 +86,8 @@ int voxelCoordsToIndex(vec3 coords, int cascade_index) {
     int rays = params.starting_rays << (cascade_index * 2);
     vec3 effective_chunk_size = getEffectiveChunkSize(cascade_index);
 
-    coords = floor(coords);
     coords *= effective_chunk_size / vec3(float(params.vox_chunk_size));
+    coords = floor(coords);
 
     int index = int((coords.x + coords.y * effective_chunk_size.x + coords.z * effective_chunk_size.x * effective_chunk_size.y));
     index *= rays;
@@ -106,7 +107,7 @@ vec4 sampleWorld(ivec3 pos) {
     ivec2 col_text_pos = ivec2(col_index % 256, int(floor(float(col_index) / 256.0)));
 
     vec4 col = imageLoad(col_data, col_text_pos);
-    
+
     return col;
 }
 
@@ -188,10 +189,10 @@ void main() {
                         vec4 dot_data = imageLoad(ray_dot_data, ivec3(ray_num, ray_index, params.cascade_index));
                         ivec2 text_pos = ivec2(indexToTextPos(index + int(dot_data.x)));
                         if (upper_cascade % 2 == 0) {
-                            upper_cascade_color += imageLoad(cascade_data, ivec3(text_pos, upper_chunk)) * bias * dot_data.y;
+                            upper_cascade_color += imageLoad(cascade_inbetweens, ivec3(text_pos, chunk_numya)) * bias * dot_data.y;
                         }
                         else {
-                            upper_cascade_color += imageLoad(cascade_inbetweens, ivec3(text_pos, chunk_numya)) * bias * dot_data.y;
+                            upper_cascade_color += imageLoad(cascade_inbetweens2, ivec3(text_pos, chunk_numya)) * bias * dot_data.y;
                         }                            
                     }
                 }
@@ -205,10 +206,13 @@ void main() {
     
     ivec2 save_coords = indexToTextPos(voxelCoordsToIndex(local_pos, params.cascade_index) + ray_index);
 
-    if (params.cascade_index % 2 == 0) {
+    if (params.cascade_index == 0) {
         imageStore(cascade_data, ivec3(save_coords, chunk_index), col);
     }
-    else {
+    else if (params.cascade_index % 2 == 0) {
         imageStore(cascade_inbetweens, ivec3(save_coords, chunk_num), col);
+    }
+    else {
+        imageStore(cascade_inbetweens2, ivec3(save_coords, chunk_num), col);
     }
 }

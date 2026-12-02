@@ -28,6 +28,7 @@ var copying_vox_text_RID: RID
 var ray_dir_text_RID: RID
 var ray_dot_text_RID: RID
 var radiance_inbetweens_text_RID: RID
+var radiance_inbetweens2_text_RID: RID
 var nearby_chunk_buffer_RID: RID
 
 var chunk_texture_lookup: Dictionary[Vector3i, int]
@@ -45,6 +46,7 @@ var col_uniform: RDUniform
 var ray_dir_uniform: RDUniform
 var ray_dot_uniform: RDUniform
 var radiance_inbetweens_uniform: RDUniform
+var radiance_inbetweens2_uniform: RDUniform
 var nearby_chunks_uniform: RDUniform
 
 var rd: RenderingDevice
@@ -87,6 +89,7 @@ func setup_compute_materials(chunks: int) -> void:
 	copying_col_text_RID = rd.texture_create(copying_col_text_format, RDTextureView.new())	
 	copying_vox_text_RID = rd.texture_create(copying_vox_text_format, RDTextureView.new())	
 	radiance_inbetweens_text_RID = rd.texture_create(radiance_inbetweens_text_format, RDTextureView.new())	
+	radiance_inbetweens2_text_RID = rd.texture_create(radiance_inbetweens_text_format, RDTextureView.new())	
 	nearby_chunk_buffer_RID = rd.storage_buffer_create(64*4)
 
 	voxel_uniform = RDUniform.new()	
@@ -104,6 +107,9 @@ func setup_compute_materials(chunks: int) -> void:
 	radiance_inbetweens_uniform = RDUniform.new()
 	radiance_inbetweens_uniform.uniform_type = RenderingDevice.UNIFORM_TYPE_IMAGE
 	radiance_inbetweens_uniform.add_id(radiance_inbetweens_text_RID)
+	radiance_inbetweens2_uniform = RDUniform.new()
+	radiance_inbetweens2_uniform.uniform_type = RenderingDevice.UNIFORM_TYPE_IMAGE
+	radiance_inbetweens2_uniform.add_id(radiance_inbetweens2_text_RID)
 	
 	nearby_chunks_uniform = RDUniform.new()
 	nearby_chunks_uniform.uniform_type = RenderingDevice.UNIFORM_TYPE_STORAGE_BUFFER
@@ -118,6 +124,8 @@ func setup_compute_materials(chunks: int) -> void:
 	
 	for chunk in 8:
 		rd.texture_update(radiance_inbetweens_text_RID, chunk, bytes)
+	for chunk in 8:
+		rd.texture_update(radiance_inbetweens2_text_RID, chunk, bytes)
 
 func compute_radiance_texture(from_pos: Vector3, to_pos: Vector3) -> void:	
 	var uniform_set_0_RID := rd.uniform_set_create([voxel_uniform], radiance_shader_RID, 0)
@@ -126,7 +134,8 @@ func compute_radiance_texture(from_pos: Vector3, to_pos: Vector3) -> void:
 	var uniform_set_3_RID := rd.uniform_set_create([ray_dir_uniform], radiance_shader_RID, 3)
 	var uniform_set_4_RID := rd.uniform_set_create([ray_dot_uniform], radiance_shader_RID, 4)
 	var uniform_set_5_RID := rd.uniform_set_create([radiance_inbetweens_uniform], radiance_shader_RID, 5)
-	var uniform_set_6_RID := rd.uniform_set_create([nearby_chunks_uniform], radiance_shader_RID, 6)
+	var uniform_set_6_RID := rd.uniform_set_create([radiance_inbetweens2_uniform], radiance_shader_RID, 6)
+	var uniform_set_7_RID := rd.uniform_set_create([nearby_chunks_uniform], radiance_shader_RID, 7)
 	
 	var max_relative_chunk_size := Vector3(
 		1.0 if (cascades - 1) % 3 == 0 else 0.5,
@@ -158,6 +167,11 @@ func compute_radiance_texture(from_pos: Vector3, to_pos: Vector3) -> void:
 	rd.buffer_update(nearby_chunk_buffer_RID, 0, 64*4, nearby_chunks.to_byte_array())
 	
 	for cascade in range(cascades - 1, -1, -1):
+		#if cascade % 2 == 0:
+			#rd.texture_clear(radiance_inbetweens_text_RID, Color(0.0, 0.0, 0.0, 0.0), 0, 1, 0, 8)
+		#else:
+			#rd.texture_clear(radiance_inbetweens2_text_RID, Color(0.0, 0.0, 0.0, 0.0), 0, 1, 0, 8)
+		
 		var push_constant: PackedByteArray
 		push_constant.resize(32)
 		push_constant.encode_s32(0, initial_rays)
@@ -186,6 +200,7 @@ func compute_radiance_texture(from_pos: Vector3, to_pos: Vector3) -> void:
 		rd.compute_list_bind_uniform_set(compute_list, uniform_set_4_RID, 4)
 		rd.compute_list_bind_uniform_set(compute_list, uniform_set_5_RID, 5)
 		rd.compute_list_bind_uniform_set(compute_list, uniform_set_6_RID, 6)
+		rd.compute_list_bind_uniform_set(compute_list, uniform_set_7_RID, 7)
 		rd.compute_list_set_push_constant(compute_list, push_constant, push_constant.size())
 		
 		rd.compute_list_dispatch(compute_list, groups_sqrt, groups_sqrt, 1)
@@ -196,26 +211,11 @@ func compute_radiance_texture(from_pos: Vector3, to_pos: Vector3) -> void:
 	
 	if display_debug:
 		display_debug_visuals()
-	#var num: Dictionary[int, int] = {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0}
-	#for chunk in 8:
-		#var fuckups: int = 0
-		#var empty: int = 0
-		#var col_arr: PackedColorArray = rd.texture_get_data(radiance_text_RID, chunk).to_color_array()
-		#for num in range(0, col_arr.size(), 6):
-			##if randf() < .9997:
-			##	continue
-			#var cols: Array[Color] = [col_arr[num], col_arr[num + 1], col_arr[num + 2], col_arr[num + 3], col_arr[num + 4], col_arr[num + 5]]
-			#for col in cols:
-				#if col.is_equal_approx(Color(0.0, 0.0, 0.0, 0.0)):
-					#empty += 1
-				#if col != cols[0] or col != cols[1] or col != cols[2] or col != cols[3] or col != cols[4] or col != cols[5]:
-					##print(col, " ", col_arr[1 + num], " ", col_arr[2 + num], " ", col_arr[3 + num], " ", col_arr[4 + num], " ", col_arr[5 + num])
-					#fuckups += 1
-					##print(chunk, " ", num)
-		#print(chunk, " ", fuckups, " ", empty)
-				
-	#print(num)
 
+
+	#var col_arr: PackedColorArray = rd.texture_get_data(radiance_text_RID, chunk).to_color_array()
+
+				
 ## skip moving data through CPU from compute to material by using buffer
 ## https://github.com/godotengine/godot-proposals/issues/6989#issuecomment-2770544670
 func match_compute_material_buffers(chunks: int) -> void:	
@@ -446,6 +446,7 @@ func setup_text_formats(chunks: int) -> void:
 	radiance_inbetweens_text_format.usage_bits = RenderingDevice.TEXTURE_USAGE_STORAGE_BIT + \
 	RenderingDevice.TEXTURE_USAGE_CAN_UPDATE_BIT + \
 	RenderingDevice.TEXTURE_USAGE_SAMPLING_BIT + \
+	RenderingDevice.TEXTURE_USAGE_CAN_COPY_TO_BIT + \
 	## FOR DEBUGGING
 	RenderingDevice.TEXTURE_USAGE_CAN_COPY_FROM_BIT
 	

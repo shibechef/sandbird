@@ -59,9 +59,6 @@ void fragment() {
 	// sample the actual texture for it's color
 	float palette_text_size = float(textureSize(color_palette_tex, 0).x);
 	vec4 material_color = texture(color_palette_tex, vec2(UV.x / palette_text_size, 0.0));
-	
-	ALBEDO = vec3(0.0);
-	ALBEDO += radiance_color.rgb / 2.0;
 
-	//ALBEDO = radiance_color.rgb / 2.0 + material_color.rgb / 1.2;
+	ALBEDO = radiance_color.rgb / 1.5 + material_color.rgb / 1.7;
 }

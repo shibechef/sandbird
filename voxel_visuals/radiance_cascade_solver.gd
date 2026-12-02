@@ -174,13 +174,13 @@ func compute_radiance_texture(from_pos: Vector3, to_pos: Vector3) -> void:
 		
 		var push_constant: PackedByteArray
 		push_constant.resize(32)
-		push_constant.encode_s32(0, initial_rays)
-		push_constant.encode_s32(4, initial_ray_length)
-		push_constant.encode_s32(8, chunk_width)
-		push_constant.encode_s32(12, cascade)
-		push_constant.encode_s32(16, cascades)
-		push_constant.encode_s32(20, invocations)
-		#print(invocations, " ", groups_sqrt)
+		push_constant.encode_s32(0, initial_rays << (cascade * 2))
+		push_constant.encode_s32(4, initial_rays << ((cascade + 1) * 2))
+		push_constant.encode_s32(8, initial_ray_length)
+		push_constant.encode_s32(12, chunk_width)
+		push_constant.encode_s32(16, cascade)
+		push_constant.encode_s32(20, cascades)
+		push_constant.encode_s32(24, invocations)
 
 		var vec_array := PackedVector4Array()
 		vec_array.append(Vector4(start.x, start.y, start.z, 0.0))

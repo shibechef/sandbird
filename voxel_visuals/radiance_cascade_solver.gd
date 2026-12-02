@@ -197,22 +197,22 @@ func compute_radiance_texture(from_pos: Vector3, to_pos: Vector3) -> void:
 	if display_debug:
 		display_debug_visuals()
 	#var num: Dictionary[int, int] = {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0}
-	for chunk in 8:
-		var fuckups: int = 0
-		var empty: int = 0
-		var col_arr: PackedColorArray = rd.texture_get_data(radiance_text_RID, chunk).to_color_array()
-		for num in range(0, col_arr.size(), 6):
-			#if randf() < .9997:
-			#	continue
-			var cols: Array[Color] = [col_arr[num], col_arr[num + 1], col_arr[num + 2], col_arr[num + 3], col_arr[num + 4], col_arr[num + 5]]
-			for col in cols:
-				if col.is_equal_approx(Color(0.0, 0.0, 0.0, 0.0)):
-					empty += 1
-				if col != cols[0] or col != cols[1] or col != cols[2] or col != cols[3] or col != cols[4] or col != cols[5]:
-					#print(col, " ", col_arr[1 + num], " ", col_arr[2 + num], " ", col_arr[3 + num], " ", col_arr[4 + num], " ", col_arr[5 + num])
-					fuckups += 1
-					#print(chunk, " ", num)
-		print(chunk, " ", fuckups, " ", empty)
+	#for chunk in 8:
+		#var fuckups: int = 0
+		#var empty: int = 0
+		#var col_arr: PackedColorArray = rd.texture_get_data(radiance_text_RID, chunk).to_color_array()
+		#for num in range(0, col_arr.size(), 6):
+			##if randf() < .9997:
+			##	continue
+			#var cols: Array[Color] = [col_arr[num], col_arr[num + 1], col_arr[num + 2], col_arr[num + 3], col_arr[num + 4], col_arr[num + 5]]
+			#for col in cols:
+				#if col.is_equal_approx(Color(0.0, 0.0, 0.0, 0.0)):
+					#empty += 1
+				#if col != cols[0] or col != cols[1] or col != cols[2] or col != cols[3] or col != cols[4] or col != cols[5]:
+					##print(col, " ", col_arr[1 + num], " ", col_arr[2 + num], " ", col_arr[3 + num], " ", col_arr[4 + num], " ", col_arr[5 + num])
+					#fuckups += 1
+					##print(chunk, " ", num)
+		#print(chunk, " ", fuckups, " ", empty)
 				
 	#print(num)
 

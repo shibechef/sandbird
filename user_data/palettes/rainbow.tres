@@ -7,6 +7,7 @@
 [sub_resource type="Resource" id="Resource_q7h0j"]
 script = ExtResource("1_ktowp")
 color = Color(0.87857217, 0.15302941, 0.24035037, 1)
+emission = 0.655
 palette_id = 1
 color_id = -1140
 metadata/_custom_type_script = "uid://c4cxqovgpocot"
@@ -14,6 +15,7 @@ metadata/_custom_type_script = "uid://c4cxqovgpocot"
 [sub_resource type="Resource" id="Resource_paus5"]
 script = ExtResource("1_ktowp")
 color = Color(0.502008, 0.048163645, 0.6950024, 1)
+emission = 0.14
 palette_id = 1
 color_id = -935
 current_uv_index = 1
@@ -46,6 +48,7 @@ metadata/_custom_type_script = "uid://c4cxqovgpocot"
 [sub_resource type="Resource" id="Resource_xwo0n"]
 script = ExtResource("1_ktowp")
 color = Color(0.21080884, 0.8419087, 0.211243, 1)
+emission = 1.0
 palette_id = 1
 color_id = 2690
 current_uv_index = 5

@@ -45,9 +45,9 @@ func pin_mask() -> void:
 
 func set_new_color(color: Color) -> void:
 	previous_color = color
-	update_color(color)
+	update_color_UI(color)
 
-func update_color(color: Color) -> void:
+func update_color_UI(color: Color) -> void:
 	picker.color = color
 	sampler.color = color
 	slider_1.color = color
@@ -82,7 +82,7 @@ func update_slider(color: Color, slider: ColorPicker) -> void:
 			update_color_RGB(color)
 
 func update_color_RGB(color: Color) -> void:
-	update_color(color)
+	update_color_UI(color)
 	
 	if color_palette_manager.currently_selected_colors.size() == 1:
 		update_color_single(color)
@@ -105,12 +105,12 @@ func update_color_RGB(color: Color) -> void:
 		palette_color.color = srgb_color.linear_to_srgb()
 		palette_color.update_hsl()
 		palette_color.update_hsv()
-		palette_color.update_material()
+		palette_color.update_color()
 	color_palette_manager.update_color_UI()
 	previous_color = color
 
 func update_color_linear(color: Color) -> void:
-	update_color(color)
+	update_color_UI(color)
 	
 	if color_palette_manager.currently_selected_colors.size() == 1:
 		update_color_single(color)
@@ -128,12 +128,12 @@ func update_color_linear(color: Color) -> void:
 		palette_color.color.b += diff_b
 		palette_color.update_hsl()
 		palette_color.update_hsv()
-		palette_color.update_material()
+		palette_color.update_color()
 	color_palette_manager.update_color_UI()
 	previous_color = color
 
 func update_color_HSV(color: Color) -> void:
-	update_color(color)
+	update_color_UI(color)
 	
 	if color_palette_manager.currently_selected_colors.size() == 1:
 		update_color_single(color)
@@ -153,12 +153,12 @@ func update_color_HSV(color: Color) -> void:
 		palette_color.color.h = palette_color.hsv_hue
 		palette_color.color.s = palette_color.hsv_saturation
 		palette_color.update_hsl()
-		palette_color.update_material()
+		palette_color.update_color()
 	color_palette_manager.update_color_UI()
 	previous_color = color
 
 func update_color_HSL(color: Color) -> void:
-	update_color(color)
+	update_color_UI(color)
 	
 	if color_palette_manager.currently_selected_colors.size() == 1:
 		update_color_single(color)
@@ -177,7 +177,7 @@ func update_color_HSL(color: Color) -> void:
 		palette_color.color.ok_hsl_h = palette_color.hsl_hue
 		palette_color.color.ok_hsl_s = palette_color.hsl_saturation
 		palette_color.update_hsv()
-		palette_color.update_material()
+		palette_color.update_color()
 	color_palette_manager.update_color_UI()
 	previous_color = color
 
@@ -185,7 +185,7 @@ func update_color_single(color: Color) -> void:
 	var color_id = color_palette_manager.currently_selected_colors[0]
 	var palette_color: PaletteColor = color_palette_manager.get_color_from_id(color_id)
 	palette_color.color = color
-	palette_color.update_material()
+	palette_color.update_color()
 
 func update_UI_settings() -> void:
 	return

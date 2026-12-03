@@ -94,20 +94,19 @@ int voxelCoordsToIndex(vec3 coords, int cascade_index, int rays) {
     return index;
 }
 
-vec4 sampleWorld(ivec3 pos) {    
+ivec2 getSampleInfo(ivec3 pos) {    
     int chunk_index = getChunk(pos);
     if (chunk_index == -1) {
-        return vec4(0.0);
+        return ivec2(-1);
     }
     ivec3 local_pos = pos % params.vox_chunk_size; 
     
     ivec3 sample_pos = ivec3(worldPosToVoxelTextCoords(local_pos), chunk_index);
     int col_index = int(imageLoad(voxel_data, sample_pos).x);
     ivec2 col_text_pos = ivec2(col_index % 256, int(floor(float(col_index) / 256.0)));
+    col_text_pos.x *= 2;
 
-    vec4 col = imageLoad(col_data, col_text_pos);
-
-    return col;
+    return col_text_pos;
 }
 
 vec4 intersectRay(vec3 ray_start, vec3 offset, int cascade_index) {
@@ -118,13 +117,16 @@ vec4 intersectRay(vec3 ray_start, vec3 offset, int cascade_index) {
     int ray_end_length = 1 + (params.starting_length << cascade_index);
     
     for (int i = ray_start_length; i < ray_end_length; i++) {
-        vec3 sample_pos = ray_start + offset * float(i);
-        vec4 world_data = sampleWorld(ivec3(floor(sample_pos)));
+        ivec3 sample_pos = ivec3(floor(ray_start + offset * float(i)));
+        ivec2 col_text_pos = getSampleInfo(sample_pos);
+
+        vec4 col = imageLoad(col_data, col_text_pos);
+        vec4 mat = imageLoad(col_data, col_text_pos + ivec2(1, 0));
 
         float current_transmittance = max(transmittance, 0.0);
-        radiance += world_data.rgb * current_transmittance;
-        // >1 alpha used for emission
-        transmittance -= min(world_data.a, 1.0);
+        radiance += col.rgb * current_transmittance * mat.r;
+        transmittance -= col.a;
+
 
         if (transmittance < 0.0)
             break;

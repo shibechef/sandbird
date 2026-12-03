@@ -114,19 +114,7 @@ func setup_compute_materials(chunks: int) -> void:
 	nearby_chunks_uniform = RDUniform.new()
 	nearby_chunks_uniform.uniform_type = RenderingDevice.UNIFORM_TYPE_STORAGE_BUFFER
 	nearby_chunks_uniform.add_id(nearby_chunk_buffer_RID)
-		
-	var cascade_bytes = PackedFloat32Array()
-	cascade_bytes.resize(text_size * text_size * 4)
-	cascade_bytes.fill(0.0) 
-	var bytes: PackedByteArray = cascade_bytes.to_byte_array() 
-	for chunk in chunks:
-		rd.texture_update(radiance_text_RID, chunk, bytes)
-	
-	for chunk in 8:
-		rd.texture_update(radiance_inbetweens_text_RID, chunk, bytes)
-	for chunk in 8:
-		rd.texture_update(radiance_inbetweens2_text_RID, chunk, bytes)
-
+			
 func compute_radiance_texture(from_pos: Vector3, to_pos: Vector3) -> void:	
 	var uniform_set_0_RID := rd.uniform_set_create([voxel_uniform], radiance_shader_RID, 0)
 	var uniform_set_1_RID := rd.uniform_set_create([radiance_uniform], radiance_shader_RID, 1)
@@ -234,16 +222,12 @@ func update_voxel_text(position: Vector3i, voxel: VoxelData) -> void:
 			cols.encode_u16(i * 2, 0)
 	elif voxel.face_colors.size() == 1:
 		var color_id: int = voxel.face_colors[0]
-		if !col_id_to_index_lookup.has(color_id):
-			add_color(color_id, palette_manager.get_color_from_id(color_id).color)
 		var index: int = col_id_to_index_lookup[color_id]
 		for i in 6:
 			cols.encode_u16(i * 2, index)
 	else:
 		for i in 6:
 			var color_id: int = voxel.face_colors[i]
-			if !col_id_to_index_lookup.has(color_id):
-				add_color(color_id, palette_manager.get_color_from_id(color_id).color)
 			var index: int = col_id_to_index_lookup[color_id]
 			cols.encode_u16(i * 2, index)
 			
@@ -385,7 +369,7 @@ func setup_text_formats(chunks: int) -> void:
 	
 	col_text_format = RDTextureFormat.new()
 	col_text_format.format = RenderingDevice.DATA_FORMAT_R32G32B32A32_SFLOAT
-	col_text_format.width = 256
+	col_text_format.width = 512
 	col_text_format.height = 256
 	col_text_format.texture_type = RenderingDevice.TEXTURE_TYPE_2D
 	col_text_format.usage_bits = RenderingDevice.TEXTURE_USAGE_STORAGE_BIT + \
@@ -394,7 +378,7 @@ func setup_text_formats(chunks: int) -> void:
 
 	copying_col_text_format = RDTextureFormat.new()
 	copying_col_text_format.format = RenderingDevice.DATA_FORMAT_R32G32B32A32_SFLOAT
-	copying_col_text_format.width = 1
+	copying_col_text_format.width = 2
 	copying_col_text_format.height = 1
 	copying_col_text_format.texture_type = RenderingDevice.TEXTURE_TYPE_2D
 	copying_col_text_format.usage_bits = RenderingDevice.TEXTURE_USAGE_STORAGE_BIT + \
@@ -604,19 +588,27 @@ func try_update_chunk_bounds() -> void:
 
 	rd.texture_update(chunk_lookup_text_RID, 0, data.to_byte_array())	
 
-func add_color(color_id: int, color: Color) -> int:
-	var text_index: int = missing_colors.pop_back()
-	col_id_to_index_lookup[color_id] = text_index
+func update_color(color_id: int, color: PaletteColor) -> int:
+	var text_index: int
+	if !col_id_to_index_lookup.has(color_id):
+		text_index = missing_colors.pop_back()
+		col_id_to_index_lookup[color_id] = text_index
+	else:
+		text_index = col_id_to_index_lookup[color_id]
+	
+	var cols: PackedFloat32Array
+	cols.append_array([
+		color.color.r, color.color.g, color.color.b, color.color.a,
+		color.emission, 0.0, 0.0, 0.0
+	])
 	
 	var text_coords := Vector3(text_index % 256, floor(float(text_index) / 256.0), 0.0)
-	var bytes: PackedByteArray = PackedColorArray([color]).to_byte_array()
-	rd.texture_update(copying_col_text_RID, 0, bytes)
-	rd.texture_copy(copying_col_text_RID, col_text_RID, Vector3.ZERO, text_coords, Vector3(1.0, 1.0, 1.0), 0, 0, 0, 0)
+	text_coords.x *= 2.0
+	
+	rd.texture_update(copying_col_text_RID, 0, cols.to_byte_array())
+	rd.texture_copy(copying_col_text_RID, col_text_RID, Vector3.ZERO, text_coords, Vector3(2.0, 1.0, 1.0), 0, 0, 0, 0)
 	
 	return text_index
-
-func change_color(color_id: int, new_color: Color) -> void:
-	return
 
 func color_to_vec4(color: Color) -> Vector4:
 	return Vector4(color.r, color.g, color.b, color.a) 

@@ -21,7 +21,9 @@ func save_project(file_path: String) -> void:
 	save_state.brushes = current_project.get_node("%PaintSystem").brush_list.duplicate(true)
 	
 	var palette_manager: ColorPaletteManager = current_project.get_node("%ColorPaletteManager")
-	save_state.palettes = palette_manager.all_palettes.duplicate(true)
+	for palette_id in palette_manager.all_palettes:
+		var palette: VoxelColorPalette = palette_manager.all_palettes[palette_id]
+		save_state.palettes[palette_id] = palette.duplicate(true)
 	save_state.palette_order = palette_manager.palettes_by_order.duplicate()
 	
 	var error: int = ResourceSaver.save(save_state, file_path)

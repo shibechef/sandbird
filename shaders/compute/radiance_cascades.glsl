@@ -203,6 +203,14 @@ void main() {
     ivec2 save_coords = indexToTextPos(voxelCoordsToIndex(local_pos, params.cascade_index, params.rays) + ray_index);
 
     if (params.cascade_index == 0) {
+        ivec2 col_text_pos = getSampleInfo(ivec3(global_pos)); 
+
+        vec4 cola = imageLoad(col_data, col_text_pos);
+        vec4 mat = imageLoad(col_data, col_text_pos + ivec2(1, 0));
+
+        col.rgb += cola.rgb * sqrt(mat.r);
+        col.rgb = col.rgb * cola.rgb;
+
         imageStore(cascade_data, ivec3(save_coords, chunk_index), col);
     }
     else if (params.cascade_index % 2 == 0) {

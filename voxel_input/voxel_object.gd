@@ -106,6 +106,9 @@ func change_voxels(voxels: Dictionary[Vector3i, VoxelData]) -> void:
 			edited_chunks.append(mesh_chunk)
 		
 		if voxels[pos] != null:
+			var voxel: VoxelData = voxels[pos]
+			if palette_manager.voxel_has_null_color(voxel):
+				continue
 			voxel_grid[pos] = voxels[pos]
 			cascade_solver.update_voxel_text(pos, voxels[pos])
 		else:

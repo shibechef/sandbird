@@ -20,24 +20,25 @@ func add_new_color(palette_id: int) -> void:
 	var palette: VoxelColorPalette = all_palettes[palette_id]
 	var id = randi()
 	
-	palette.colors[id] = PaletteColor.new()
-	palette.color_order.append(id)
-	palette.colors[id].color = Color(randf(), randf(), randf())
-	palette.colors[id].palette_id = palette_id
-	palette_by_color[id] = palette.id
-	
 	## Find the lowest UV index available
 	var existing_UVs: Array[int]
 	for color_id: int in palette.colors:
 		existing_UVs.append(palette.colors[color_id].current_uv_index)
 	existing_UVs.sort()
+	
+	palette.colors[id] = PaletteColor.new()
+	palette.color_order.append(id)
+	palette.colors[id].color = Color(randf(), randf(), randf())
+	palette.colors[id].color_id = id
+	palette.colors[id].palette_id = palette_id
+	palette_by_color[id] = palette.id
 		
-	for i in range(0, existing_UVs.size() - 1):
-		var num = existing_UVs[i]
-		if existing_UVs[i + 1] == num + 1:
+	print(existing_UVs)
+	for i in range(0, existing_UVs.size() + 1):
+		if existing_UVs.has(i):
 			continue
-		
-		palette.colors[id].current_uv_index = num + 1
+
+		palette.colors[id].current_uv_index = i
 		break
 	update_color_UI()
 
@@ -93,8 +94,18 @@ func ready_palettes() -> void:
 			palette_by_color[color_id] = palette_id
 	
 func get_color_from_id(color_id: int) -> PaletteColor:
-	var palette = get_palette_from_color(color_id)
+	var palette: VoxelColorPalette = get_palette_from_color(color_id)
+	if palette == null:
+		return null
 	return palette.colors[color_id]
 
 func get_palette_from_color(color_id: int) -> VoxelColorPalette:
+	if !palette_by_color.has(color_id):
+		return null
 	return all_palettes[palette_by_color[color_id]]
+
+func voxel_has_null_color(voxel: VoxelData) -> bool:
+	for color in voxel.face_colors:
+		if get_color_from_id(color) == null:
+			return true
+	return false

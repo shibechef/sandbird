@@ -20,6 +20,7 @@
 [ext_resource type="Script" uid="uid://ciw1gscypck6r" path="res://voxel_input/move_object_system.gd" id="17_4inyy"]
 [ext_resource type="Script" uid="uid://sou14aoubqus" path="res://UI/scripts/UI_manager.gd" id="17_dhmkn"]
 [ext_resource type="PackedScene" uid="uid://rs2nmydu4gxx" path="res://UI/scenes/brush/brush_sidebar.tscn" id="20_2epbo"]
+[ext_resource type="Script" uid="uid://qq8scdc1u8cx" path="res://voxel_input/object_deletion.gd" id="21_5vrhc"]
 [ext_resource type="PackedScene" uid="uid://bmcoto6aqkjjg" path="res://UI/scenes/palette/palette_sidebar.tscn" id="21_ayq5r"]
 [ext_resource type="PackedScene" uid="uid://bprvf5xcj52p5" path="res://UI/scenes/brush/extended_brush.tscn" id="22_ayq5r"]
 [ext_resource type="PackedScene" uid="uid://bpmfu3fasvinn" path="res://UI/scenes/palette/extended_palette.tscn" id="23_uif21"]
@@ -28,6 +29,7 @@
 [ext_resource type="PackedScene" uid="uid://7clbq0hmu7d4" path="res://UI/scenes/project/project_menu.tscn" id="27_egyng"]
 [ext_resource type="PackedScene" uid="uid://cei2k5v1p4wn4" path="res://UI/scenes/project/settings_menu.tscn" id="28_oj7yu"]
 [ext_resource type="Script" uid="uid://buh3fdhfr83yn" path="res://voxel_visuals/radiance_cascade_solver.gd" id="29_ebms0"]
+[ext_resource type="Script" uid="uid://cx86vhafrgxbs" path="res://UI/interaction_mode_visuals/interaction_mode_visuals.gd" id="29_yucoa"]
 
 [sub_resource type="Resource" id="Resource_uif21"]
 script = ExtResource("8_2epbo")
@@ -66,8 +68,6 @@ metadata/_custom_type_script = "uid://cq72t00uw47bq"
 [node name="InputManager" type="Node" parent="." unique_id=123845880]
 unique_name_in_owner = true
 script = ExtResource("5_55qs4")
-interaction_mode = null
-focus_mode = null
 metadata/_custom_type_script = "uid://cm1ndittglsvb"
 
 [node name="PaintSystem" type="Node" parent="." unique_id=1285157098]
@@ -116,6 +116,16 @@ metadata/_custom_type_script = "uid://ciw1gscypck6r"
 unique_name_in_owner = true
 script = ExtResource("29_ebms0")
 metadata/_custom_type_script = "uid://buh3fdhfr83yn"
+
+[node name="InteractionModeVisuals" type="Node" parent="." unique_id=2027055021]
+unique_name_in_owner = true
+script = ExtResource("29_yucoa")
+metadata/_custom_type_script = "uid://cx86vhafrgxbs"
+
+[node name="ObjectDeletionSystem" type="Node" parent="." unique_id=174839755]
+unique_name_in_owner = true
+script = ExtResource("21_5vrhc")
+metadata/_custom_type_script = "uid://qq8scdc1u8cx"
 
 [node name="UIManager" type="Control" parent="." unique_id=956425776]
 unique_name_in_owner = true

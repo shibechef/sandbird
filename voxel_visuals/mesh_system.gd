@@ -158,6 +158,57 @@ func create_mesh_instance(vertices: PackedVector3Array, UVs: PackedVector2Array 
 	
 	return mesh_instance
 
+func create_outline_mesh(AABB_lower: Vector3, AABB_upper: Vector3) -> MeshInstance3D:
+	var array_mesh = ArrayMesh.new()
+	var mesh_arrays: Array = [] 
+	mesh_arrays.resize(Mesh.ARRAY_MAX)
+	
+	var vertices: PackedVector3Array
+	## bottom 4 lines
+	vertices.append(AABB_lower)
+	vertices.append(Vector3(AABB_upper.x, AABB_lower.y, AABB_lower.z))
+	
+	vertices.append(AABB_lower)
+	vertices.append(Vector3(AABB_lower.x, AABB_lower.y, AABB_upper.z))
+	
+	vertices.append(Vector3(AABB_upper.x, AABB_lower.y, AABB_upper.z))
+	vertices.append(Vector3(AABB_upper.x, AABB_lower.y, AABB_lower.z))
+	
+	vertices.append(Vector3(AABB_upper.x, AABB_lower.y, AABB_upper.z))
+	vertices.append(Vector3(AABB_lower.x, AABB_lower.y, AABB_upper.z))
+	## top 4 lines
+	vertices.append(Vector3(AABB_lower.x, AABB_upper.y, AABB_lower.z))
+	vertices.append(Vector3(AABB_upper.x, AABB_upper.y, AABB_lower.z))
+	
+	vertices.append(Vector3(AABB_lower.x, AABB_upper.y, AABB_lower.z))
+	vertices.append(Vector3(AABB_lower.x, AABB_upper.y, AABB_upper.z))
+	
+	vertices.append(Vector3(AABB_upper.x, AABB_upper.y, AABB_upper.z))
+	vertices.append(Vector3(AABB_upper.x, AABB_upper.y, AABB_lower.z))
+	
+	vertices.append(Vector3(AABB_upper.x, AABB_upper.y, AABB_upper.z))
+	vertices.append(Vector3(AABB_lower.x, AABB_upper.y, AABB_upper.z))
+	## 4 vertical lines
+	vertices.append(Vector3(AABB_lower.x, AABB_lower.y, AABB_lower.z))
+	vertices.append(Vector3(AABB_lower.x, AABB_upper.y, AABB_lower.z))
+
+	vertices.append(Vector3(AABB_upper.x, AABB_lower.y, AABB_lower.z))
+	vertices.append(Vector3(AABB_upper.x, AABB_upper.y, AABB_lower.z))
+
+	vertices.append(Vector3(AABB_lower.x, AABB_lower.y, AABB_upper.z))
+	vertices.append(Vector3(AABB_lower.x, AABB_upper.y, AABB_upper.z))
+
+	vertices.append(Vector3(AABB_upper.x, AABB_lower.y, AABB_upper.z))
+	vertices.append(Vector3(AABB_upper.x, AABB_upper.y, AABB_upper.z))
+	
+	mesh_arrays[Mesh.ARRAY_VERTEX] = vertices
+	array_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, mesh_arrays)
+	
+	var mesh_instance = MeshInstance3D.new()
+	mesh_instance.mesh = array_mesh
+	
+	return mesh_instance
+
 func get_chunk_pos(pos: Vector3i, offset: Vector3i) -> Vector3i:
 	var chunk_pos: Vector3 = Vector3(pos + offset) / project_prefs.mesh_chunk_size
 	return Vector3i(floori(chunk_pos.x), floori(chunk_pos.y), floori(chunk_pos.z))

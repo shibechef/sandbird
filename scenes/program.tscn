@@ -6,6 +6,10 @@
 [ext_resource type="Script" uid="uid://dqviapsa3ecm1" path="res://input/pivot_cam.gd" id="3_h81p0"]
 [ext_resource type="Script" uid="uid://kbvuo850mvoe" path="res://input/world_click.gd" id="5_xnlas"]
 
+[sub_resource type="Environment" id="Environment_xnlas"]
+background_mode = 1
+background_color = Color(0.41650003, 0.47897503, 0.49, 1)
+
 [node name="Program" type="Node" unique_id=1401604535]
 script = ExtResource("1_4iife")
 metadata/_custom_type_script = "uid://b7boofwutx4tm"
@@ -13,6 +17,7 @@ metadata/_custom_type_script = "uid://b7boofwutx4tm"
 [node name="CameraSystem" type="Camera3D" parent="." unique_id=937751454]
 unique_name_in_owner = true
 current = true
+far = 100000.0
 script = ExtResource("2_h81p0")
 
 [node name="FreeCam" type="Node" parent="CameraSystem" unique_id=1526513214]
@@ -32,3 +37,6 @@ unique_name_in_owner = true
 [node name="WorldClick" type="Node" parent="." unique_id=1368336890]
 unique_name_in_owner = true
 script = ExtResource("5_xnlas")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1056680283]
+environment = SubResource("Environment_xnlas")

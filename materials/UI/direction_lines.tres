@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://c0nx7f4aboxfp"]
+
+[ext_resource type="Shader" uid="uid://6u0b378usvu4" path="res://shaders/UI/direction_lines.gdshader" id="1_22ffp"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_22ffp")
+shader_parameter/x_color = Vector3(0, 0, 0)
+shader_parameter/y_color = Vector3(0, 0, 0)
+shader_parameter/z_color = Vector3(0, 0, 0)

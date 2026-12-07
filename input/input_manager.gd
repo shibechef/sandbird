@@ -15,6 +15,7 @@ var edit_logging: EditLogging
 var move_obj_system: MoveObjectSystem
 var camera_system: CameraSystem
 var ui_manager: UIManager
+var deletion_system: ObjectDeletionSystem
 
 var number_selection_sequence: String
 
@@ -26,6 +27,7 @@ func _ready():
 	edit_logging = get_node("%EditLogger")
 	move_obj_system = get_node("%MoveObjectSystem")
 	ui_manager = get_node("%UIManager")
+	deletion_system = get_node("%ObjectDeletionSystem")
 	camera_system = get_tree().current_scene.get_node("%CameraSystem")
 	reset_mouse_cursor()
 
@@ -54,6 +56,12 @@ func handle_key_interaction():
 	if Input.is_action_just_pressed("create_new_object"):
 		creation_system.create_new_object()
 	
+	if Input.is_action_just_pressed("delete_object"):
+		if selection_system.currently_selected_objects.size() != 0:
+			for obj_id in selection_system.currently_selected_objects:
+				var obj: VoxelObject = selection_system.currently_selected_objects[obj_id]
+				deletion_system.delete_object(obj)
+	
 	## undo and redo overlap with ctrl z but need to be exclusive
 	if Input.is_action_just_pressed("undo_action"):
 		if !Input.is_action_pressed("redo_action"):
@@ -65,11 +73,17 @@ func handle_key_interaction():
 		ui_manager.toggle_UI()
 		
 func handle_grab_inputs() -> void:
+	move_obj_system.slow_mode = Input.is_action_pressed("move_obj_slowly")
+	
+	if Input.is_action_just_pressed("select"):
+		move_obj_system.finalize_move()
+	
+	if Input.is_action_just_pressed("move_obj_grid_aligned"):
+		move_obj_system.grid_aligned = !move_obj_system.grid_aligned
+	
 	if Input.is_action_pressed("move_object"):
-		var diff = get_viewport().get_mouse_position() - last_mouse_pos
-		## y is flipped on the viewport
-		diff.y = -diff.y
-		move_obj_system.current_mouse_move += diff
+		var diff: Vector2 = get_viewport().get_mouse_position() - last_mouse_pos
+		move_obj_system.move_mouse(diff)
 	if Input.is_action_just_pressed("move_object"):
 		Input.set_default_cursor_shape(Input.CURSOR_DRAG)
 		move_obj_system.start_move(interaction_mode)
@@ -89,6 +103,7 @@ func handle_grab_inputs() -> void:
 		if Input.is_action_just_pressed("lock_x") or \
 		Input.is_action_just_pressed("lock_y") or \
 		Input.is_action_just_pressed("lock_z"):
+			move_obj_system.last_pressed_dirs = move_obj_system.pressed_dirs
 			if cur_vector == move_obj_system.pressed_dirs:
 				move_obj_system.pressed_dirs = Vector3.ONE
 			else:

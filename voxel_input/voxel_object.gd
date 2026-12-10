@@ -5,7 +5,7 @@ class_name VoxelObject
 var previous_grid: Dictionary[Vector3i, VoxelData]
 var consecutive_changes: Dictionary[Vector3i, VoxelData]
 @export var dimensions: Vector3i
-@export var outline_material = preload("res://materials/grid.tres")
+@export var outline_material = preload("res://materials/outline_selection.tres")
 
 @export var outline_object: Node3D
 
@@ -116,9 +116,7 @@ func change_voxels(voxels: Dictionary[Vector3i, VoxelData]) -> void:
 	
 func create_BB_outline() -> void:
 	outline_object = mesh_system.create_outline_mesh(Vector3.ZERO, Vector3(dimensions))
-	outline_material.set_shader_parameter("grid_color", UserPreferences.unselected_color)
-	outline_material.set_shader_parameter("grid_size", Vector3(dimensions) + Vector3.ONE * .005)
-	outline_material.set_shader_parameter("line_width", .1)
+	outline_material.set_shader_parameter("current_color", UserPreferences.unselected_color)
 		
 	outline_object.mesh.surface_set_material(0, outline_material)
 	add_child(outline_object)
@@ -133,9 +131,9 @@ func toggle_selection(selected: bool) -> void:
 	## Need to redo all effected edge chunk meshes
 	
 	if selected:
-		outline_material.set_shader_parameter("grid_color", UserPreferences.selection_color)
+		outline_material.set_shader_parameter("current_color", UserPreferences.selection_color)
 	else:
-		outline_material.set_shader_parameter("grid_color", UserPreferences.unselected_color)
+		outline_material.set_shader_parameter("current_color", UserPreferences.unselected_color)
 	outline_object.mesh.surface_set_material(0, outline_material)
 
 func toggle_outline(on: bool) -> void:

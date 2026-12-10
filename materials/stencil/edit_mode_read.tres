@@ -1,3 +1,9 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://crjblck00wxdi"]
 
+[ext_resource type="Shader" uid="uid://c67pn74ruqc7e" path="res://shaders/stencil/edit_mode_read.gdshader" id="1_eat5r"]
+
 [resource]
+render_priority = 0
+shader = ExtResource("1_eat5r")
+shader_parameter/progress = 1.0
+shader_parameter/brightness = 0.6

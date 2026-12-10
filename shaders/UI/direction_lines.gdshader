@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded;
+render_mode unshaded, ambient_light_disabled, cull_disabled;
 
 uniform vec3 x_color;
 uniform vec3 y_color;

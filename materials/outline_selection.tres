@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b5l7s4pw8eedb"]
+
+[ext_resource type="Shader" uid="uid://dcfnhb8pokf50" path="res://shaders/outline_selection.gdshader" id="1_nwhqd"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_nwhqd")
+shader_parameter/current_color = Vector3(0.8, 0.4, 0.95)

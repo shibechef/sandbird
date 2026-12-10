@@ -1,3 +1,7 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://fj60l6ei6tuv"]
 
+[ext_resource type="Shader" uid="uid://bvjmdnyppowkx" path="res://shaders/stencil/edit_mode_write.gdshader" id="1_m6tyr"]
+
 [resource]
+render_priority = 0
+shader = ExtResource("1_m6tyr")

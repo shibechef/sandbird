@@ -16,6 +16,7 @@ var move_obj_system: MoveObjectSystem
 var camera_system: CameraSystem
 var ui_manager: UIManager
 var deletion_system: ObjectDeletionSystem
+var interaction_mode_visuals: InteractionModeVisuals
 
 var number_selection_sequence: String
 
@@ -28,6 +29,7 @@ func _ready():
 	move_obj_system = get_node("%MoveObjectSystem")
 	ui_manager = get_node("%UIManager")
 	deletion_system = get_node("%ObjectDeletionSystem")
+	interaction_mode_visuals = get_node("%InteractionModeVisuals")
 	camera_system = get_tree().current_scene.get_node("%CameraSystem")
 	reset_mouse_cursor()
 
@@ -218,11 +220,13 @@ func enter_edit_mode() -> void:
 	selection_system.hide_unselected_borders()
 	move_obj_system.cancel_move()
 	reset_mouse_cursor()
+	interaction_mode_visuals.enter_edit_mode()
 
 func enter_object_mode() -> void:
 	interaction_mode = InteractionMode.object
 	selection_system.unhide_all_borders()
 	reset_mouse_cursor()
+	interaction_mode_visuals.exit_edit_mode()
 	
 func reset_mouse_cursor() -> void:
 	match interaction_mode:

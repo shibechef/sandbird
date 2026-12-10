@@ -6,7 +6,7 @@ var color_palette_manager: ColorPaletteManager
 
 var use_flat_normals: bool = true
 
-var cube_vertices: PackedVector3Array = [
+static var cube_vertices: PackedVector3Array = [
 	## Y- face
 	Vector3(0, 0, 0), Vector3(1, 0, 0), Vector3(1, 0, 1), Vector3(1, 0, 1), Vector3(0, 0, 1), Vector3(0, 0, 0),
 	## Y+ face
@@ -21,7 +21,7 @@ var cube_vertices: PackedVector3Array = [
 	Vector3(1, 0, 1), Vector3(1, 0, 0), Vector3(1, 1, 0), Vector3(1, 1, 0), Vector3(1, 1, 1), Vector3(1, 0, 1)
 ]
 
-var flat_normals: Array[PackedVector3Array] = [
+static var flat_normals: Array[PackedVector3Array] = [
 	## Y- face
 	PackedVector3Array([Vector3(0, 1, 0), Vector3(0, 1, 0), Vector3(0, 1, 0), Vector3(0, 1, 0), Vector3(0, 1, 0), Vector3(0, 1, 0)]),
 	## Y+ face
@@ -115,7 +115,7 @@ func get_chunk_mesh(AABB_lower: Vector3i, AABB_upper: Vector3i, voxel_grid: Dict
 	return mesh_instance
 
 ## Slightly stripped down box cause this is called a lot
-func create_voxel(origin: Vector3) -> PackedVector3Array:
+static func create_voxel(origin: Vector3) -> PackedVector3Array:
 	var vertices: PackedVector3Array
 
 	for vert in cube_vertices:
@@ -123,7 +123,7 @@ func create_voxel(origin: Vector3) -> PackedVector3Array:
 	
 	return vertices
 
-func create_box(origin: Vector3, dimensions: Vector3) -> PackedVector3Array:
+static func create_box(origin: Vector3, dimensions: Vector3) -> PackedVector3Array:
 	var vertices: PackedVector3Array
 
 	for vert in cube_vertices:
@@ -131,7 +131,7 @@ func create_box(origin: Vector3, dimensions: Vector3) -> PackedVector3Array:
 	
 	return vertices
 
-func get_face_array(face_num: int, origin: Vector3) -> PackedVector3Array:
+static func get_face_array(face_num: int, origin: Vector3) -> PackedVector3Array:
 	assert(face_num >= 0 and face_num < 8, " face " + str(face_num) + " is out of bounds")
 	face_num *= 6
 	return PackedVector3Array([
@@ -139,10 +139,10 @@ func get_face_array(face_num: int, origin: Vector3) -> PackedVector3Array:
 		cube_vertices[face_num + 5] + origin, cube_vertices[face_num + 4] + origin, cube_vertices[face_num + 3] + origin])
 
 ## Bottom left, bottom right, top right, top left
-func create_square(vert_SW: Vector3, vert_SE: Vector3, vert_NE: Vector3, vert_NW: Vector3) -> PackedVector3Array:
+static func create_square(vert_SW: Vector3, vert_SE: Vector3, vert_NE: Vector3, vert_NW: Vector3) -> PackedVector3Array:
 	return PackedVector3Array([vert_SW, vert_SE, vert_NE, vert_NE, vert_NW, vert_SW])
 
-func create_mesh_instance(vertices: PackedVector3Array, UVs: PackedVector2Array = []) -> MeshInstance3D:
+static func create_mesh_instance(vertices: PackedVector3Array, UVs: PackedVector2Array = []) -> MeshInstance3D:
 	var array_mesh = ArrayMesh.new()
 	var mesh_arrays: Array = [] 
 	mesh_arrays.resize(Mesh.ARRAY_MAX)
@@ -158,7 +158,7 @@ func create_mesh_instance(vertices: PackedVector3Array, UVs: PackedVector2Array 
 	
 	return mesh_instance
 
-func create_outline_mesh(AABB_lower: Vector3, AABB_upper: Vector3) -> MeshInstance3D:
+static func create_outline_mesh(AABB_lower: Vector3, AABB_upper: Vector3) -> MeshInstance3D:
 	var array_mesh = ArrayMesh.new()
 	var mesh_arrays: Array = [] 
 	mesh_arrays.resize(Mesh.ARRAY_MAX)
@@ -208,7 +208,7 @@ func create_outline_mesh(AABB_lower: Vector3, AABB_upper: Vector3) -> MeshInstan
 	mesh_instance.mesh = array_mesh
 	
 	return mesh_instance
-
+	
 func get_chunk_pos(pos: Vector3i, offset: Vector3i) -> Vector3i:
 	var chunk_pos: Vector3 = Vector3(pos + offset) / project_prefs.mesh_chunk_size
 	return Vector3i(floori(chunk_pos.x), floori(chunk_pos.y), floori(chunk_pos.z))

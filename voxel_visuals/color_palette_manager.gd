@@ -33,7 +33,6 @@ func add_new_color(palette_id: int) -> void:
 	palette.colors[id].palette_id = palette_id
 	palette_by_color[id] = palette.id
 		
-	print(existing_UVs)
 	for i in range(0, existing_UVs.size() + 1):
 		if existing_UVs.has(i):
 			continue

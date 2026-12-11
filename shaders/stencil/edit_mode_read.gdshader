@@ -7,7 +7,7 @@ stencil_mode read, compare_not_equal, 1;
 
 uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_nearest;
 uniform float progress = 0.0;
-uniform float brightness = 0.6;
+uniform float brightness = 0.4;
 
 void vertex() {
 	POSITION = vec4(VERTEX, 1.0);

@@ -35,6 +35,12 @@ func _ready():
 
 func _process(delta):
 	handle_mode_switching()
+	
+	if interaction_mode == InteractionMode.voxel:
+		handle_edit_mode_inputs()
+	elif interaction_mode == InteractionMode.object:
+		handle_object_mode_inputs()
+	
 	handle_key_interaction()
 	handle_grab_inputs()
 	## Need to make this unique with other things that use 0-9
@@ -53,6 +59,14 @@ func _input(event):
 			paint_system.click_ended()
 		if event.is_action_pressed("toggle_brush_erase"):
 			paint_system.toggle_brush_eraser()
+
+func handle_edit_mode_inputs() -> void:
+	return
+
+func handle_object_mode_inputs() -> void:
+	if Input.is_action_just_pressed("create_new_object"):
+		creation_system.create_new_object()
+
 
 func handle_key_interaction():
 	if Input.is_action_just_pressed("create_new_object"):
@@ -110,10 +124,6 @@ func handle_grab_inputs() -> void:
 				move_obj_system.pressed_dirs = Vector3.ONE
 			else:
 				move_obj_system.pressed_dirs = cur_vector
-
-func handle_object_creation() -> void:
-	if Input.is_action_just_pressed("create_new_object"):
-		creation_system.create_new_object()
 
 func handle_mouse_interaction(event: InputEvent) -> void:
 	if interaction_mode == InteractionMode.object:
@@ -198,7 +208,7 @@ func save_number_input_chain() -> void:
 			number_selection_sequence += "9"
 		if Input.is_action_just_pressed("0"):
 			number_selection_sequence += "0"
-		if Input.is_action_just_pressed("numerical decimal"):
+		if Input.is_action_just_pressed("decimal"):
 			number_selection_sequence += "."
 	else:
 		number_selection_sequence = ""

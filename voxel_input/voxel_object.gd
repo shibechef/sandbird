@@ -46,6 +46,10 @@ func _ready():
 		dimensions = project_prefs.default_object_size
 	
 	create_BB_outline()	
+	call_deferred("late_ready")
+
+func late_ready() -> void:
+	cascade_solver.compute_radiance_texture(Vector3(0.0, 0.0, 0.0), Vector3.ONE * 96.0)
 
 func update_mesh_chunks() -> void:
 	if edited_chunks.size() == 0:
@@ -55,9 +59,14 @@ func update_mesh_chunks() -> void:
 	WorkerThreadPool.wait_for_group_task_completion(id)
 	edited_chunks.clear()
 	
-	cascade_solver.compute_radiance_texture(Vector3(0.0, 0.0, 0.0), Vector3.ONE * 96.0)
+	if UserPreferences.constant_update_radiance:
+		cascade_solver.compute_radiance_texture(Vector3(0.0, 0.0, 0.0), Vector3.ONE * 96.0)
 	#var texture_array: Texture2DArray = get_texture_array()
 	#cascade_debug.set_shader_parameter("voxels", texture_array)
+
+func end_changes() -> void:
+	if !UserPreferences.constant_update_radiance:
+		cascade_solver.compute_radiance_texture(Vector3(0.0, 0.0, 0.0), Vector3.ONE * 96.0)
 
 func update_chunk_visual(chunk_index) -> void:	
 	var chunk: Vector3i = edited_chunks[chunk_index]
@@ -112,7 +121,7 @@ func change_voxels(voxels: Dictionary[Vector3i, VoxelData]) -> void:
 			voxel_grid[pos] = voxels[pos]
 			cascade_solver.update_voxel_text(pos, voxels[pos])
 		else:
-			cascade_solver.update_voxel_text(pos, null)
+			cascade_solver.r(pos, null)
 	
 func create_BB_outline() -> void:
 	outline_object = mesh_system.create_outline_mesh(Vector3.ZERO, Vector3(dimensions))

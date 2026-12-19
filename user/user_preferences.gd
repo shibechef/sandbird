@@ -27,6 +27,8 @@ var x_directional_color := Vector3(0.95, 0.1, 0.2)
 var y_directional_color := Vector3(0.2, 0.4, 0.8)
 var z_directional_color := Vector3(0.3, 0.9, 0.3)
 
+var constant_update_radiance: bool = false
+
 signal UI_color_changed
 signal primary_theme_set
 signal secondary_theme_set

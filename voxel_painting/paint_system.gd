@@ -72,6 +72,7 @@ func click_ended() -> void:
 	edit_logger.log_edit(EditLogging.EditType.voxel_change, [obj.consecutive_changes, inverted_changes, obj.get_instance_id()])
 	obj.previous_grid = obj.voxel_grid.duplicate()
 	obj.consecutive_changes.clear()
+	obj.end_changes()
 
 func get_inverted_diff(previous_voxels: Dictionary[Vector3i, VoxelData], changes: Dictionary[Vector3i, VoxelData]) -> Dictionary[Vector3i, VoxelData]:
 	var inverted_changes: Dictionary[Vector3i, VoxelData]

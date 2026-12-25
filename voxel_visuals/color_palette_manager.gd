@@ -68,9 +68,7 @@ func add_new_palette() -> void:
 	var id = randi()
 	
 	var new_palette = VoxelColorPalette.new()
-	var palette_name = "1"
-	while all_palettes.has(palette_name):
-		palette_name = str(int(palette_name) + 1)
+	var palette_name: String = "palette"
 	new_palette.palette_name = palette_name
 	new_palette.id = id
 	

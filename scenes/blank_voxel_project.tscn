@@ -143,15 +143,14 @@ metadata/_custom_type_script = "uid://sou14aoubqus"
 [node name="BrushSidebarUI" parent="UIManager" unique_id=201940366 instance=ExtResource("20_2epbo")]
 unique_name_in_owner = true
 layout_mode = 1
-offset_top = 9.0
-offset_bottom = 489.0
+offset_top = 350.0
+offset_bottom = 500.0
 
 [node name="PaletteSidebarUI" parent="UIManager" unique_id=918870501 instance=ExtResource("21_ayq5r")]
 unique_name_in_owner = true
 layout_mode = 1
 offset_top = 500.0
-offset_right = 348.0
-offset_bottom = 959.00073
+offset_bottom = 694.0
 
 [node name="ExtendedBrushSidebarUI" parent="UIManager" unique_id=210707944 instance=ExtResource("22_ayq5r")]
 unique_name_in_owner = true

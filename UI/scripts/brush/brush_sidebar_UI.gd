@@ -17,7 +17,7 @@ func fill_list(brushes: Array[BaseBrush], per_line: int, max_lines: int, startin
 		child.queue_free()
 	
 	var current_hbox := HBoxContainer.new()
-	current_hbox.add_theme_constant_override("separation", 2)
+	current_hbox.add_theme_constant_override("separation", 0)
 	v_box.add_child(current_hbox)
 	var current_x: int = 0
 	var current_y: int = 1
@@ -33,7 +33,7 @@ func fill_list(brushes: Array[BaseBrush], per_line: int, max_lines: int, startin
 		if current_x == per_line:
 			current_x = 0
 			current_hbox = HBoxContainer.new()
-			current_hbox.add_theme_constant_override("separation", 2)
+			current_hbox.add_theme_constant_override("separation", 0)
 			v_box.add_child(current_hbox)
 			v_box.move_child(current_hbox, 0)
 			current_y += 1
@@ -44,13 +44,12 @@ func fill_list(brushes: Array[BaseBrush], per_line: int, max_lines: int, startin
 	
 	## the scroll container gets fucked on new lines past the max but updating it isnt nice...
 	size = Vector2(42.0 * per_line + 4.0, item_width * lines + 4.0)
-	position.y = starting_y - item_width * lines - 6.0
-	
-	var margin = get_node("%MarginContainer")
-	margin.size = Vector2(42.0 * per_line + 4.0, item_width * lines + 4.0)
-	margin.position.y = 42.0 * max(4 - current_y, 0)
-	
+	position.y = starting_y - item_width * lines - 4.0
+	print(position.y + size.y)
+		
 	var scroll: ScrollContainer = get_node("%ScrollContainer")
+	scroll.size = Vector2(42.0 * per_line + 4.0, item_width * lines + 4.0)
+	scroll.position.y = 42.0 * max(4 - current_y, 0)
 	if current_y > max_lines:
 		scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS
 	else:

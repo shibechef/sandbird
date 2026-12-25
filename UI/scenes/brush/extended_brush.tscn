@@ -6,11 +6,6 @@
 [ext_resource type="PackedScene" uid="uid://b3sx2qaaqd5u7" path="res://UI/scenes/brush/import_brush_tab.tscn" id="3_1n63v"]
 [ext_resource type="StyleBox" uid="uid://b4fxxvxg3ccff" path="res://UI/data/stylebox/tab/hovered_tab.tres" id="3_ir86c"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mdjra"]
-bg_color = Color(0.7411765, 0.5019608, 0.7372549, 1)
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-
 [node name="ExtendedBrush" type="Control" unique_id=1505440297]
 layout_mode = 3
 anchors_preset = 15
@@ -23,18 +18,12 @@ offset_bottom = 383.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Panel" type="Panel" parent="." unique_id=129393255]
-layout_mode = 0
-offset_right = 5.0
-offset_bottom = 140.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_mdjra")
-
 [node name="BrushMenuButton" type="Button" parent="." unique_id=847863240]
 layout_mode = 0
 offset_left = 27.0
-offset_top = 13.0
+offset_top = 27.0
 offset_right = 80.99988
-offset_bottom = 40.0
+offset_bottom = 54.0
 rotation = 1.5707964
 focus_mode = 0
 theme_override_font_sizes/font_size = 14
@@ -48,9 +37,9 @@ text = "Brush"
 [node name="ImportMenuButton" type="Button" parent="." unique_id=691875603]
 layout_mode = 0
 offset_left = 27.0
-offset_top = 72.0
+offset_top = 81.0
 offset_right = 88.99989
-offset_bottom = 99.0
+offset_bottom = 108.0
 rotation = 1.5707964
 focus_mode = 0
 theme_override_font_sizes/font_size = 14

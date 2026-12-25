@@ -3,8 +3,8 @@
 [resource]
 content_margin_bottom = 5.0
 bg_color = Color(0.54509807, 0.5647059, 0.88235295, 1)
-skew = Vector2(0.03, 0)
-border_width_top = 2
+border_width_top = 1
+border_width_right = 1
 border_color = Color(0.33540002, 0.324, 0.4, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
+corner_radius_top_left = 2
+corner_radius_top_right = 2

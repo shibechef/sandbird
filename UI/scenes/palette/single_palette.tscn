@@ -1,41 +1,53 @@
 [gd_scene format=3 uid="uid://b3c800ak8in7u"]
 
-[ext_resource type="Theme" uid="uid://cjsn4j2sjhnlo" path="res://UI/data/themes/medium.tres" id="1_iv7st"]
-[ext_resource type="StyleBox" uid="uid://bur7bxnhpe088" path="res://UI/data/stylebox/palette_name_unselected.tres" id="2_6v2jm"]
-[ext_resource type="StyleBox" uid="uid://bt5p2m0w86bs8" path="res://UI/data/stylebox/palette_name_selected.tres" id="3_jtlg5"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tfv1q"]
+bg_color = Color(1, 1, 1, 0.05882353)
 
-[node name="SinglePalette" type="Control" unique_id=1804888296]
-custom_minimum_size = Vector2(154, 62)
-layout_mode = 3
-anchors_preset = 0
+[sub_resource type="Gradient" id="Gradient_tfv1q"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(0.2208, 0.32, 0.28197333, 1)
 
-[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=253494368]
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_iv7st"]
+gradient = SubResource("Gradient_tfv1q")
+width = 1
+
+[node name="SinglePalette" type="Panel" unique_id=799033263]
+custom_minimum_size = Vector2(282, 0)
+offset_right = 282.0
+offset_bottom = 22.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_tfv1q")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=973686928]
+unique_name_in_owner = true
 layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
+offset_right = 20.0
+offset_bottom = 22.0
 theme_override_constants/separation = 0
 
-[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=777012560]
-custom_minimum_size = Vector2(160, 0)
+[node name="NameButton" type="TextureButton" parent="HBoxContainer" unique_id=1466277669]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(20, 22)
 layout_mode = 2
+texture_normal = SubResource("GradientTexture1D_iv7st")
+ignore_texture_size = true
+stretch_mode = 0
 
-[node name="NameButton" type="Button" parent="VBoxContainer/HBoxContainer" unique_id=1670519415]
+[node name="GridContainer" type="GridContainer" parent="HBoxContainer" unique_id=1651693203]
 unique_name_in_owner = true
 layout_mode = 2
-size_flags_horizontal = 3
-theme = ExtResource("1_iv7st")
-theme_override_styles/normal = ExtResource("2_6v2jm")
-theme_override_styles/pressed = ExtResource("3_jtlg5")
-text = "stupid colors"
-alignment = 0
+theme_override_constants/h_separation = 0
+theme_override_constants/v_separation = 0
+columns = 12
 
-[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/HBoxContainer" unique_id=630366491]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="GridContainer" type="GridContainer" parent="VBoxContainer" unique_id=1651693203]
+[node name="NameLabel" type="Label" parent="." unique_id=1875516446]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/h_separation = 1
-theme_override_constants/v_separation = 1
-columns = 11
+layout_mode = 0
+offset_top = 22.0
+offset_right = 22.0
+offset_bottom = 42.0
+rotation = -1.5707964
+theme_override_font_sizes/font_size = 14
+text = "palette..."
+horizontal_alignment = 2
+autowrap_mode = 1
+text_overrun_behavior = 1

@@ -1,16 +1,12 @@
 [gd_scene format=3 uid="uid://b1jp0cikowbly"]
 
 [ext_resource type="Theme" uid="uid://cjsn4j2sjhnlo" path="res://UI/data/themes/medium.tres" id="1_8jlg0"]
-[ext_resource type="StyleBox" uid="uid://dbi85feyepdso" path="res://UI/data/stylebox/unselected_brush.tres" id="2_ctx5p"]
-[ext_resource type="StyleBox" uid="uid://cdrajy0hbo8vq" path="res://UI/data/stylebox/selected_brush.tres" id="3_608mr"]
-[ext_resource type="StyleBox" uid="uid://dl517e0mbhqwd" path="res://UI/data/stylebox/hovered_brush.tres" id="4_bul5m"]
 
-[sub_resource type="Gradient" id="Gradient_ctx5p"]
-offsets = PackedFloat32Array(0.0017361111)
-colors = PackedColorArray(0.59385943, 0.5595494, 0.8694353, 1)
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_g87fi"]
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_608mr"]
-gradient = SubResource("Gradient_ctx5p")
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_mah8a"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ngiwr"]
 
 [sub_resource type="Gradient" id="Gradient_8jlg0"]
 offsets = PackedFloat32Array(0)
@@ -31,40 +27,65 @@ base_texture = SubResource("GradientTexture1D_ctx5p")
 image_size = Vector2(1, 1)
 
 [node name="AddColor" type="Control" unique_id=879457170]
-custom_minimum_size = Vector2(20, 20)
+custom_minimum_size = Vector2(22, 22)
 layout_mode = 3
 anchors_preset = 0
-offset_right = 20.0
-offset_bottom = 20.0
+offset_right = 22.0
+offset_bottom = 22.0
 theme = ExtResource("1_8jlg0")
 
 [node name="Button" type="Button" parent="." unique_id=1670553264]
 unique_name_in_owner = true
 layout_mode = 0
-offset_right = 20.0
-offset_bottom = 20.0
-theme_override_styles/normal = ExtResource("2_ctx5p")
-theme_override_styles/pressed = ExtResource("3_608mr")
-theme_override_styles/hover = ExtResource("4_bul5m")
+offset_right = 22.0
+offset_bottom = 22.0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_g87fi")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_mah8a")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_ngiwr")
+action_mode = 0
 
-[node name="MarginContainer" type="MarginContainer" parent="Button" unique_id=571709661]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/margin_left = 2
-theme_override_constants/margin_top = 2
-theme_override_constants/margin_right = 2
-theme_override_constants/margin_bottom = 2
-
-[node name="TextureRect" type="TextureRect" parent="Button/MarginContainer" unique_id=2140258916]
-layout_mode = 2
-texture = SubResource("GradientTexture1D_608mr")
-expand_mode = 1
-
-[node name="Texture" type="TextureRect" parent="Button/MarginContainer" unique_id=923271472]
+[node name="Texture" type="TextureRect" parent="Button" unique_id=923271472]
 unique_name_in_owner = true
-layout_mode = 2
+layout_mode = 0
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 20.0
+offset_bottom = 18.0
 texture = SubResource("MeshTexture_bul5m")
+
+[node name="Border" type="Control" parent="." unique_id=1028063072]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 0
+
+[node name="ColorRect" type="ColorRect" parent="Border" unique_id=1074129011]
+layout_mode = 0
+offset_right = 22.0
+offset_bottom = 2.0
+mouse_filter = 2
+color = Color(0.06240001, 0.39, 0.23165998, 0.6313726)
+
+[node name="ColorRect2" type="ColorRect" parent="Border" unique_id=581572129]
+layout_mode = 0
+offset_top = 18.0
+offset_right = 22.0
+offset_bottom = 22.0
+mouse_filter = 2
+color = Color(0.06240001, 0.39, 0.23165998, 0.6313726)
+
+[node name="ColorRect3" type="ColorRect" parent="Border" unique_id=375846221]
+layout_mode = 0
+offset_top = 2.0
+offset_right = 2.0
+offset_bottom = 18.0
+mouse_filter = 2
+color = Color(0.06240001, 0.39, 0.23165998, 0.6313726)
+
+[node name="ColorRect4" type="ColorRect" parent="Border" unique_id=177421557]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 2.0
+offset_right = 22.0
+offset_bottom = 18.0
+mouse_filter = 2
+color = Color(0.06240001, 0.39, 0.23165998, 0.6313726)

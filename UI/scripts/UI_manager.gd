@@ -49,8 +49,8 @@ func _ready():
 	## Remove this later
 	#add_palette_menu(1)
 	
-	extended_brush_sidebar.position = Vector2(4 + brush_width * brushes_per_line, sidebar_mid_point - 145)
-	extended_palette_sidebar.position = Vector2(8 + colors_per_line * color_width, sidebar_mid_point + 2)
+	extended_brush_sidebar.position = Vector2(4 + brush_width * brushes_per_line, sidebar_mid_point - 144)
+	extended_palette_sidebar.position = Vector2(palette_sidebar.size.x, sidebar_mid_point)
 	set_cutoffs()
 
 func _process(delta):
@@ -80,8 +80,8 @@ func update_brush_sidebar(values: Array[BaseBrush]) -> void:
 		paint_system.brush_UI_buttons[paint_system.current_brush].set_pressed_no_signal(true)
 	
 func update_palette_sidebar(values: Array[VoxelColorPalette]) -> void:
-	color_selection.color_buttons.clear()
-	palette_sidebar.fill_list(values, 11)
+	palette_sidebar.color_buttons.clear()
+	palette_sidebar.fill_list(values)
 	color_selection.update_sidebar_selections()
 
 func add_animation(UI_node: Control, new_pos: Vector2, callable = null) -> void:
